@@ -3,19 +3,25 @@
 namespace App\Http\Requests;
 
 use App\Models\Platform;
+use App\Utils\MailServer;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class AccountRequest extends FormRequest
 {
-    public function rules(): array
+    public function rules(MailServer $mailServer): array
     {
         return [
             'title' => 'required|string|max:255',
             'username' => 'required|string|max:255',
             'steam_password' => 'nullable|string|max:255',
             'otp_type' => 'required|in:email,totp,none',
-            'email' => 'nullable|email|max:255',
+            'email' => ['bail', 'nullable', 'email', 'max:255', function (string $attribute, string $value, Closure $fail) use ($mailServer) {
+                if ($this->input('otp_type') === 'email' && $mailServer->for($value) === null) {
+                    $fail(__('Codes cannot be read from Outlook, Hotmail and Proton mailboxes, because they do not accept a password. Use another email or choose another login code.'));
+                }
+            }],
             'password' => 'nullable|string|max:255',
             'has_rockstar' => 'boolean',
             'rockstar_secret' => 'nullable|required_if:otp_type,totp|string|max:1000',

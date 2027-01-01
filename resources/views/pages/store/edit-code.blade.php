@@ -26,14 +26,14 @@
 @endsection
 
 @section('content')
-    <div class="ticket">
-        <div class="ticket-body">
-            <div class="mb-2 text-[15px] font-[650]">{{ __('Key') }}</div>
+    <div class="split-card">
+        <div class="split-body">
+            <div class="mb-2 text-[15px] text-muted">{{ __('Key') }}</div>
             <div class="font-mono text-[clamp(17px,2.2vw,27px)] leading-snug font-bold tracking-tight [overflow-wrap:anywhere]">{{ $key->use_key }}</div>
         </div>
-        <div class="ticket-stub">
-            <x-copy-button :value="$key->use_key" class="btn-ink">{{ __('Copy') }}</x-copy-button>
-            <form method="POST" action="{{ route('store.toggle-key', $key) }}" data-once>@csrf<button type="submit" class="min-h-11 w-full text-[15px] font-[680] underline underline-offset-4">{{ $key->isDisabled() ? __('Turn the key on') : __('Turn the key off') }}</button></form>
+        <div class="split-side">
+            <x-copy-button :value="$key->use_key" class="btn-primary">{{ __('Copy') }}</x-copy-button>
+            <form method="POST" action="{{ route('store.toggle-key', $key) }}" data-once>@csrf<button type="submit" class="btn w-full">{{ $key->isDisabled() ? __('Turn the key on') : __('Turn the key off') }}</button></form>
         </div>
     </div>
 

@@ -93,6 +93,7 @@ Ownership is checked on the route, not in the controller: `->can('manage', 'acco
 
 - **TotpService** (`app/Utils/TotpService.php`) — Generates TOTP codes, handles `otpauth://` URL parsing
 - **SqliteConnection** (`app/Utils/SqliteConnection.php`) — Makes concurrent SQLite transactions wait for each other instead of failing
+- **MailServer** (`app/Utils/MailServer.php`) — Finds the IMAP server of an email address: `GUARD_IMAP_HOSTS`, known providers, MX record, then `mail.<domain>`. Null means the provider does not accept passwords (Microsoft, Proton)
 - **GeneratorUtils** (`app/Utils/GeneratorUtils.php`) — Cryptographically secure numeric code generation
 
 ### Frontend
@@ -100,8 +101,8 @@ Ownership is checked on the route, not in the controller: `->can('manage', 'acco
 Blade, Tailwind v4 and Alpine, bundled by Vite; nothing is loaded from a CDN.
 
 - **Layouts** (`resources/views/layouts/`): `panel` (store and super admin), `customer`, both on `base`. Error pages use `errors/layout`.
-- **Components** (`resources/views/components/`): `x-field`, `x-icon`, `x-cover`, `x-game`, `x-copy-button`, `x-delete-button`... Look here before writing markup. Colours and component classes (`btn`, `card`, `ticket`, `data-table`) are in `resources/css/app.css`.
-- **JavaScript:** no inline handlers (`onclick` etc.; a test checks this). Simple behaviour comes from `data-*` attributes in `resources/js/app.js` (`data-copy`, `data-confirm`, `data-once`, `data-autosubmit`, `data-filter`). Larger parts are the Alpine components `codeTicket`, `keyGenerator` and `accountForm`, which get their options through `{{ Js::from($options) }}`.
+- **Components** (`resources/views/components/`): `x-field`, `x-icon`, `x-cover`, `x-game`, `x-copy-button`, `x-delete-button`... Look here before writing markup. Colours and component classes (`btn`, `card`, `split-card`, `data-table`) are in `resources/css/app.css`.
+- **JavaScript:** no inline handlers (`onclick` etc.; a test checks this). Simple behaviour comes from `data-*` attributes in `resources/js/app.js` (`data-copy`, `data-confirm`, `data-once`, `data-autosubmit`, `data-filter`). Larger parts are the Alpine components `codeBox`, `keyGenerator` and `accountForm`, which get their options through `{{ Js::from($options) }}`.
 - In Blade write `x-on:error`, not `@error`: the short form is a Blade directive.
 
 ### Languages

@@ -66,10 +66,10 @@
 
         <div class="mt-10 flex flex-col gap-5">
             @if($account->otp_type === 'email')
-                <x-code-ticket type="guard" :slot-model="$slot" :license-key="$code" :platform="$account->platform_name ?: 'Steam'" />
+                <x-code-box type="guard" :slot-model="$slot" :license-key="$code" :platform="$account->platform_name ?: 'Steam'" />
             @endif
             @if($account->has_rockstar)
-                <x-code-ticket type="totp" :slot-model="$slot" :license-key="$code" :platform="$account->platform_name" />
+                <x-code-box type="totp" :slot-model="$slot" :license-key="$code" :platform="$account->platform_name" />
             @endif
             @if($account->otp_type !== 'email' && ! $account->has_rockstar)
                 <div class="card flex items-center gap-4">

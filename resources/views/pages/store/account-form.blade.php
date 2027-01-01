@@ -50,8 +50,8 @@
                 <div class="grid min-w-0 gap-4 sm:grid-cols-2">
                     <x-field :label="__('Username')" name="username" :value="$account->username" mono required maxlength="255" autocomplete="off" autocapitalize="none" />
                     <x-field :label="__('Platform password')" name="steam_password" type="password" :value="$account->steam_password" maxlength="255" autocomplete="new-password" />
-                    <x-field :label="__('Email')" name="email" type="email" :value="$account->email" maxlength="255" autocomplete="off" />
-                    <x-field :label="__('Email password')" name="password" type="password" :value="$account->password" maxlength="255" autocomplete="new-password" :hint="__('Gmail and Yandex need an app password.')" />
+                    <x-field :label="__('Email')" name="email" type="email" :value="$account->email" maxlength="255" autocomplete="off" :hint="__('Gmail, Yahoo, iCloud, Yandex, Mail.ru, GMX, Zoho and your own domain work. Outlook and Hotmail do not.')" />
+                    <x-field :label="__('Email password')" name="password" type="password" :value="$account->password" maxlength="255" autocomplete="new-password" :hint="__('Most providers need an app password, not the normal one.')" />
                 </div>
             </section>
 

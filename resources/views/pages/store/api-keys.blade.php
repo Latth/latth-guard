@@ -9,15 +9,15 @@
 
 @section('content')
     @if($new = session('new_api_key'))
-        <div class="ticket">
-            <div class="ticket-body">
+        <div class="split-card">
+            <div class="split-body">
                 <h2 class="display mb-1.5 text-[22px]">{{ __('Your new key is ready') }}</h2>
-                <p class="mb-3.5 font-[550]">{{ __('Copy it now. It is not shown again after you leave this page.') }}</p>
+                <p class="mb-3.5 text-muted">{{ __('Copy it now. It is not shown again after you leave this page.') }}</p>
                 <div class="font-mono text-lg font-bold tracking-tight [overflow-wrap:anywhere]">{{ $new['key'] }}</div>
             </div>
-            <div class="ticket-stub">
-                <x-copy-button :value="$new['key']" class="btn-ink">{{ __('Copy') }}</x-copy-button>
-                <span class="text-[15px] font-semibold [overflow-wrap:anywhere]">{{ $new['name'] }}</span>
+            <div class="split-side">
+                <x-copy-button :value="$new['key']" class="btn-primary">{{ __('Copy') }}</x-copy-button>
+                <span class="text-[15px] text-muted [overflow-wrap:anywhere]">{{ $new['name'] }}</span>
             </div>
         </div>
     @endif

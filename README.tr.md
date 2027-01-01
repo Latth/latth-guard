@@ -76,7 +76,7 @@ docker compose exec app php artisan guard:install --skip-env --email=sen@example
 
 Arayüzün Türkçe açılması için `.env` dosyasında `APP_LOCALE=tr` yap.
 
-Steam Guard kodu için hesabın posta kutusunda IMAP açık olmalı. Gmail, Yahoo ve Yandex uygulama şifresi ister. Kişisel Outlook ve Hotmail adresleri çalışmaz, çünkü Microsoft artık IMAP'te şifre kabul etmiyor. Ayrıntılar: [posta kutuları](docs/configuration.md#steam-guard-mailboxes) (İngilizce).
+Steam Guard kodu için hesabın posta kutusunda IMAP açık olmalı. Gmail, Yahoo, iCloud, Yandex, Mail.ru, GMX, Zoho ve daha birçoğu çalışır; kendi alan adın da olur. Çoğu uygulama şifresi ister. Outlook, Hotmail ve Proton çalışmaz, çünkü IMAP'te şifre kabul etmiyorlar. Ayrıntılar: [posta kutuları](docs/configuration.md#steam-guard-mailboxes) (İngilizce).
 
 ## Belgeler
 

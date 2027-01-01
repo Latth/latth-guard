@@ -17,7 +17,7 @@ All settings are in the `.env` file. After a change, run `php artisan optimize` 
 
 | Setting | Default | What it does |
 |---|---|---|
-| `GUARD_LOGO_URL` | empty | Address of your logo. Empty: the ticket logo with `APP_NAME` |
+| `GUARD_LOGO_URL` | empty | Address of your logo. Empty: the built-in logo with `APP_NAME` |
 | `GUARD_FOOTER_URL` | empty | Link on the name in the footer |
 
 Colours are at the top of `resources/css/app.css`. Run `npm run build` after changing them.
@@ -57,15 +57,22 @@ For accounts with "Code sent by email", the application opens the account's mail
 
 | Setting | Default | What it does |
 |---|---|---|
-| `GUARD_IMAP_HOSTS` | empty | Extra mail servers: `example.com=imap.example.com,foo.net=mail.foo.net` |
+| `GUARD_IMAP_HOSTS` | empty | Extra mail servers, used before the built-in list: `example.com=imap.example.com,foo.net=mail.foo.net` |
 | `GUARD_MAILBOX_WINDOW_MINUTES` | `15` | Older mails are ignored |
 | `GUARD_MAILBOX_TIMEOUT` | `20` | Seconds to wait for the mail server |
 | `GUARD_MAILBOX_VALIDATE_CERT` | `true` | Turn off only for your own server with a self-signed certificate |
 
-Gmail, Outlook, Yahoo, Yandex, Mail.ru and Rambler servers are known. For any other domain `mail.<domain>` is tried.
+These work without any setting:
 
-- **Gmail, Yahoo, Yandex** want an app password, not the normal one.
-- **Outlook and Hotmail** no longer accept passwords over IMAP for personal accounts. Use another provider for these mailboxes.
+- **International:** Gmail, Yahoo, AOL, iCloud, Yandex, Mail.ru, Rambler, GMX, mail.com, Zoho, Fastmail, Mailbox.org, Posteo, Firstmail, NotLetters
+- **Local:** Web.de, T-Online, Seznam, WP, O2, Onet, Interia, Orange, Free, La Poste, Libero, Ukr.net, Comcast, QQ, Naver
+- **Your own domain** at Google Workspace, Yandex 360, Mail.ru, Zoho, iCloud, Fastmail, Hostinger, Titan, Namecheap Private Email, GoDaddy, IONOS, OVH, Migadu or Mailbox.org. The provider is found from the MX record of the domain.
+
+For any other domain `mail.<domain>` is tried. The list is in `app/Utils/MailServer.php`.
+
+Most of these providers want an app password, not the normal one. Gmail, Yahoo, AOL, iCloud, Yandex, Mail.ru and Fastmail always do.
+
+**Outlook, Hotmail, Microsoft 365 and Proton do not work.** They do not accept a password over IMAP. The account form refuses them when the login code comes by email.
 
 ## Domains and proxies
 

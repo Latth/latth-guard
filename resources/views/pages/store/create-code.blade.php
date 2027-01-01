@@ -1,7 +1,7 @@
 @extends('layouts.panel')
 
 @section('title', __('Generate keys'))
-@section('subtitle', __('Choose the settings and check them on the ticket.'))
+@section('subtitle', __('Choose the settings and check them in the preview.'))
 
 @section('actions')
     <x-back-link :href="route('store.codes')">{{ __('Keys') }}</x-back-link>
@@ -86,14 +86,14 @@
         </div>
 
         <aside class="flex min-w-0 flex-col gap-4 xl:sticky xl:top-8">
-            <div class="ticket" aria-live="polite">
-                <div class="ticket-body">
+            <div class="split-card" aria-live="polite">
+                <div class="split-body">
                     <div class="text-[15px] font-[650]">{{ $store->store_name }}</div>
                     <div class="my-4 font-mono text-[19px] leading-normal font-bold tracking-tight"><span x-show="prefix" x-cloak class="block break-all uppercase" x-text="prefix"></span>•••• •••• ••••<br>•••• ••</div>
-                    <div class="flex gap-6 text-[14.5px] leading-snug font-[550]">
-                        <span>{{ __('Time') }}<br><strong class="text-lg" x-text="days ? @js(__(':count days')).replace(':count', days) : @js(__('No end date'))"></strong></span>
-                        <span>{{ __('Games') }}<br><strong class="text-lg" x-text="slots"></strong></span>
-                        <span>{{ __('Keys') }}<br><strong class="text-lg" x-text="quantity"></strong></span>
+                    <div class="flex gap-6 text-[14.5px] leading-snug text-muted">
+                        <span>{{ __('Time') }}<br><strong class="text-lg text-fg" x-text="days ? @js(__(':count days')).replace(':count', days) : @js(__('No end date'))"></strong></span>
+                        <span>{{ __('Games') }}<br><strong class="text-lg text-fg" x-text="slots"></strong></span>
+                        <span>{{ __('Keys') }}<br><strong class="text-lg text-fg" x-text="quantity"></strong></span>
                     </div>
                 </div>
             </div>

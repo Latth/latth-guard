@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\KeyException;
 use App\Models\Account;
+use App\Utils\MailServer;
 use Throwable;
 use Webklex\IMAP\Facades\Client;
 
@@ -18,6 +19,8 @@ class SteamGuardService
     // Kod gibi görünen beş harfli kelimeler
     private const NOT_CODES = ['STEAM', 'GUARD', 'VALVE', 'LOGIN', 'EMAIL', 'ADMIN'];
 
+    public function __construct(private MailServer $mailServer) {}
+
     /** @throws KeyException Kod yoksa veya posta kutusuna ulaşılamıyorsa */
     public function latestCode(Account $account): string
     {
@@ -25,12 +28,18 @@ class SteamGuardService
             throw new KeyException('Account or email information not found.', 404);
         }
 
+        $host = $this->mailServer->for($account->email);
+
+        if ($host === null) {
+            throw new KeyException('Codes cannot be read from the mailbox of this account. Contact your seller.');
+        }
+
         $client = null;
         $window = config('guard.mailbox.window_minutes');
 
         try {
             $client = Client::make([
-                'host' => $this->imapHost($account->email),
+                'host' => $host,
                 'port' => 993,
                 'encryption' => 'ssl',
                 'validate_cert' => config('guard.mailbox.validate_cert'),
@@ -123,12 +132,5 @@ class SteamGuardService
         $html = preg_replace('#<(style|script|head)\b.*?</\1>#is', '', $html);
 
         return html_entity_decode(strip_tags(preg_replace('#<(br|/p|/div|/td|/tr|/h\d)\b[^>]*>#i', "\n", $html)));
-    }
-
-    private function imapHost(string $email): string
-    {
-        $domain = strtolower(substr(strrchr($email, '@'), 1));
-
-        return config('guard.mailbox.hosts')[$domain] ?? 'mail.'.$domain;
     }
 }

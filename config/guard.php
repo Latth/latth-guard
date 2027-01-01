@@ -8,7 +8,7 @@ $list = fn (string $value): array => array_values(array_filter(array_map('trim',
 
 return [
 
-    // Boşsa hazır bilet logosu ve APP_NAME kullanılır
+    // Boşsa hazır logo ve APP_NAME kullanılır
     'logo_url' => env('GUARD_LOGO_URL'),
 
     // Alt bilgideki telif satırının bağlantısı; boşsa düz metin
@@ -36,8 +36,8 @@ return [
         // Yalnızca kendinden imzalı sertifikalı bir posta sunucusu için kapatın
         'validate_cert' => (bool) env('GUARD_MAILBOX_VALIDATE_CERT', true),
 
-        // E-posta alan adı => IMAP sunucusu. Listede yoksa mail.<alan adı> denenir.
-        // Ekleme: GUARD_IMAP_HOSTS="example.com=imap.example.com,foo.net=mail.foo.net"
+        // E-posta alan adı => IMAP sunucusu. Bilinen sağlayıcılar app/Utils/MailServer.php içindedir.
+        // Ekleme veya değiştirme: GUARD_IMAP_HOSTS="example.com=imap.example.com,foo.net=mail.foo.net"
         'hosts' => collect($list((string) env('GUARD_IMAP_HOSTS', '')))
             ->filter(fn ($pair) => str_contains($pair, '='))
             ->mapWithKeys(function ($pair) {
@@ -45,15 +45,7 @@ return [
 
                 return [strtolower(trim($domain)) => trim($host)];
             })
-            ->all() + [
-                'gmail.com' => 'imap.gmail.com',
-                'hotmail.com' => 'outlook.office365.com',
-                'outlook.com' => 'outlook.office365.com',
-                'yahoo.com' => 'imap.mail.yahoo.com',
-                'yandex.com' => 'imap.yandex.com',
-                'mail.ru' => 'imap.mail.ru',
-                'rambler.ru' => 'imap.rambler.ru',
-            ],
+            ->all(),
     ],
 
 ];

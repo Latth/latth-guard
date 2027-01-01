@@ -20,7 +20,6 @@
 
     --color-brass: #ffc845;
     --color-ink: #1e1704;
-    --color-paper: #ffe9ae;
     --color-ice: #8ccdf3;
     --color-mint: #8fe0b6;
     --color-coral: #ffa394;
@@ -170,17 +169,6 @@
         &:hover {
             background: #42292a;
             border-color: var(--color-coral);
-        }
-    }
-
-    .btn-ink {
-        background: var(--color-ink);
-        border-color: var(--color-ink);
-        color: var(--color-brass);
-
-        &:hover {
-            background: #3a2d08;
-            border-color: #3a2d08;
         }
     }
 
@@ -380,75 +368,68 @@
         font-weight: 800;
     }
 
-    /* Bilet: yalnızca anahtar, kod ve hediye için */
-    .ticket {
-        --notch: 15px;
-        position: relative;
+    /* İki bölmeli kart: anahtar, kod ve hediye için. Yan bölme dar ekranda alta geçer. */
+    .split-card {
         display: flex;
         flex-wrap: wrap;
-        border-radius: 14px;
-        background: var(--color-brass);
-        color: var(--color-ink);
-        mask:
-            radial-gradient(circle var(--notch) at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat,
-            radial-gradient(circle var(--notch) at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
-
-        ::placeholder {
-            color: #6e5510;
-        }
-
-        :focus-visible {
-            outline-color: var(--color-ink);
-        }
+        overflow: hidden;
+        border: 1px solid var(--color-line);
+        border-radius: 12px;
+        background: var(--color-surface);
     }
 
-    .ticket-body {
+    .split-body {
         flex: 1 1 320px;
         min-width: 0;
-        padding: 28px 30px;
+        padding: 24px;
     }
 
-    .ticket-stub {
+    .split-side {
         display: flex;
         flex: 1 1 100%;
         flex-direction: column;
-        justify-content: space-between;
-        gap: 16px;
+        justify-content: center;
+        gap: 14px;
         min-width: 0;
-        padding: 20px 30px;
-        border-top: 2px dashed currentColor;
+        padding: 20px 24px;
+        border-top: 1px solid var(--color-line);
+        background: var(--color-surface-2);
     }
 
     @media (width >= 48rem) {
-        .ticket {
+        .split-card {
             flex-wrap: nowrap;
         }
 
-        .ticket-body {
-            padding: 34px 40px;
+        .split-body {
+            padding: 30px 32px;
         }
 
-        .ticket-stub {
-            flex: 0 1 230px;
-            padding: 30px 28px;
+        .split-side {
+            flex: 0 1 250px;
+            padding: 28px;
             border-top: 0;
-            border-left: 2px dashed currentColor;
+            border-left: 1px solid var(--color-line);
         }
     }
 
-    .ticket-input {
+    .key-input {
         width: 100%;
         min-width: 0;
         min-height: 60px;
         padding: 0 18px;
-        border: 2px solid var(--color-ink);
+        border: 1px solid var(--color-dash);
         border-radius: 8px;
-        background: var(--color-paper);
-        color: var(--color-ink);
+        background: var(--color-ground);
+        color: var(--color-fg);
         font-family: var(--font-mono);
         font-size: 16px;
         font-weight: 600;
         letter-spacing: -0.02em;
+
+        &[aria-invalid='true'] {
+            border-color: var(--color-coral);
+        }
     }
 
     /* Tek alan, altı kutu görünümü: yapıştırma ve otomatik doldurma çalışır */
@@ -464,9 +445,9 @@
             border: 0;
             outline: 0;
             background:
-                linear-gradient(90deg, #0000 5px, var(--color-paper) 5px calc(var(--box) - 5px), #0000 0) 0 2px / var(--box) calc(100% - 4px) repeat-x,
-                linear-gradient(90deg, #0000 3px, var(--color-ink) 3px calc(var(--box) - 3px), #0000 0) 0 0 / var(--box) 100% repeat-x;
-            color: var(--color-ink);
+                linear-gradient(90deg, #0000 4px, var(--color-ground) 4px calc(var(--box) - 4px), #0000 0) 0 1px / var(--box) calc(100% - 2px) repeat-x,
+                linear-gradient(90deg, #0000 3px, var(--color-dash) 3px calc(var(--box) - 3px), #0000 0) 0 0 / var(--box) 100% repeat-x;
+            color: var(--color-fg);
             font-family: var(--font-mono);
             font-size: 28px;
             font-weight: 700;
@@ -474,7 +455,7 @@
         }
 
         &:focus-within {
-            outline: 3px solid var(--color-ink);
+            outline: 3px solid var(--color-brass);
             outline-offset: 2px;
             border-radius: 4px;
         }

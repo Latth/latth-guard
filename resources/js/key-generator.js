@@ -1,4 +1,4 @@
-/** Anahtar üretme formu; bilet önizlemesi seçimlere göre değişir. */
+/** Anahtar üretme formu; önizleme kartı seçimlere göre değişir. */
 export default ({ quantity, slots, days, prefix, account }) => ({
     quantity,
     slots,

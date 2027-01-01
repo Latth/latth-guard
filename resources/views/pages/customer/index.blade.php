@@ -13,17 +13,17 @@
         </div>
 
         <div class="relative -mt-12 w-full max-w-[940px] md:-mt-24">
-            <div class="ticket">
-                <div class="ticket-body">@include('includes.key-form')</div>
+            <div class="split-card shadow-[0_24px_60px_-12px_rgb(0_0_0/0.75)]">
+                <div class="split-body">@include('includes.key-form')</div>
                 @if($lastGames !== null)
-                    <div class="ticket-stub">
+                    <div class="split-side">
                         <div>
                             <div class="display text-lg">{{ __('You were here before') }}</div>
                             @if($lastGames)
-                                <div class="mt-1.5 text-[15px] leading-normal font-[550]">{{ $lastGames }}</div>
+                                <div class="mt-1.5 text-[15px] leading-normal text-muted">{{ $lastGames }}</div>
                             @endif
                         </div>
-                        <a href="{{ route('customer.account-details') }}" class="inline-flex min-h-11 items-center gap-2 text-[15px] font-[750] underline underline-offset-4">{{ __('Continue where you left off') }}<x-icon name="arrow" size="16" /></a>
+                        <a href="{{ route('customer.account-details') }}" class="link inline-flex min-h-11 items-center gap-2 text-[15px] font-[650]">{{ __('Continue where you left off') }}<x-icon name="arrow" size="16" /></a>
                     </div>
                 @endif
             </div>

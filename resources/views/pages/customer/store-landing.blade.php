@@ -19,7 +19,7 @@
                 </div>
             @endif
         </div>
-        <div class="ticket w-full max-w-[520px]"><div class="ticket-body">@include('includes.key-form', ['stacked' => true])</div></div>
+        <div class="split-card w-full max-w-[520px]"><div class="split-body">@include('includes.key-form', ['stacked' => true])</div></div>
     </div>
 
     @if($recentSales->isNotEmpty())
@@ -67,14 +67,14 @@
 
     @foreach($activeEvents as $event)
         @if($event->reward_threshold)
-            <section class="ticket mt-16">
-                <div class="ticket-body">
+            <section class="split-card mt-16">
+                <div class="split-body">
                     <h2 class="display mb-2.5 text-[clamp(28px,4vw,36px)] !leading-[1.08]">{{ __($event->title) }}</h2>
-                    <p class="max-w-[520px] text-[17px] font-[530]">{{ __($event->description) }}</p>
+                    <p class="max-w-[520px] text-[17px] text-muted">{{ __($event->description) }}</p>
                 </div>
-                <div class="ticket-stub">
+                <div class="split-side">
                     <div class="text-[15px] font-semibold">{{ __('No email needed, just a username.') }}</div>
-                    <a href="{{ route('customer.register') }}" class="btn btn-ink">{{ __('Create account') }}</a>
+                    <a href="{{ route('customer.register') }}" class="btn btn-primary">{{ __('Create account') }}</a>
                 </div>
             </section>
         @endif

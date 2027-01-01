@@ -1,11 +1,11 @@
 import Alpine from 'alpinejs';
 import accountForm from './account-form';
-import codeTicket from './code-ticket';
+import codeBox from './code-box';
 import keyGenerator from './key-generator';
 import { copyText } from './copy';
 
 Alpine.data('accountForm', accountForm);
-Alpine.data('codeTicket', codeTicket);
+Alpine.data('codeBox', codeBox);
 Alpine.data('keyGenerator', keyGenerator);
 Alpine.start();
 

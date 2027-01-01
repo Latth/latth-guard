@@ -8,15 +8,15 @@
 @section('content')
     @if($myStore->ref_code)
         @php $link = route('dealer.apply', ['ref' => $myStore->ref_code]); @endphp
-        <div class="ticket">
-            <div class="ticket-body">
-                <div class="mb-1 text-[15px] font-[650]">{{ __('Your invite code') }}</div>
+        <div class="split-card">
+            <div class="split-body">
+                <div class="mb-1 text-[15px] text-muted">{{ __('Your invite code') }}</div>
                 <div class="font-mono text-3xl font-bold tracking-tight [overflow-wrap:anywhere]">{{ $myStore->ref_code }}</div>
-                <div class="mt-2.5 text-[15px] font-[550] [overflow-wrap:anywhere]">{{ $link }}</div>
+                <div class="mt-2.5 text-[15px] text-muted [overflow-wrap:anywhere]">{{ $link }}</div>
             </div>
-            <div class="ticket-stub">
-                <x-copy-button :value="$link" class="btn-ink">{{ __('Copy the link') }}</x-copy-button>
-                <form method="POST" action="{{ route('superadmin.dealer.generate-ref') }}" data-confirm="{{ __('Create a new code? The old one stops working.') }}">@csrf<button type="submit" class="min-h-11 w-full text-[15px] font-[680] underline underline-offset-4">{{ __('Create a new code') }}</button></form>
+            <div class="split-side">
+                <x-copy-button :value="$link" class="btn-primary">{{ __('Copy the link') }}</x-copy-button>
+                <form method="POST" action="{{ route('superadmin.dealer.generate-ref') }}" data-confirm="{{ __('Create a new code? The old one stops working.') }}">@csrf<button type="submit" class="btn w-full">{{ __('Create a new code') }}</button></form>
             </div>
         </div>
     @else

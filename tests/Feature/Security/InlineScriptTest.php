@@ -38,6 +38,6 @@ test('account details cannot inject script into the pages that show them', funct
     $customer = $this->withSession(['customer_code_info' => ['use_key' => $key->use_key]])->get('/account-details')->assertOk()->getContent();
     $form = $this->actingAs($store)->get("/store/accounts/{$account->id}/edit")->assertOk()->getContent();
 
-    expect(inlineCode($customer))->toContain('codeTicket')->not->toContain(INLINE_PAYLOAD)
+    expect(inlineCode($customer))->toContain('codeBox')->not->toContain(INLINE_PAYLOAD)
         ->and(inlineCode($form))->toContain('accountForm')->not->toContain(INLINE_PAYLOAD);
 });

@@ -25,21 +25,21 @@
             </div>
 
             @if($reward)
-                <div class="ticket mb-4">
-                    <div class="ticket-body flex flex-col gap-3.5">
+                <div class="split-card mb-4">
+                    <div class="split-body flex flex-col gap-3.5">
                         <div class="display text-2xl">{{ $reward['eligible'] ? __('Your free game is ready') : trans_choice(':count more game and the next one is free|:count more games and the next one is free', $reward['remaining']) }}</div>
                         @php $done = $reward['eligible'] ? $reward['threshold'] : $reward['progress_into']; @endphp
                         <div role="img" aria-label="{{ __(':done of :total games', ['done' => $done, 'total' => $reward['threshold']]) }}" class="flex gap-2">
                             @for($i = 0; $i < min($reward['threshold'], 20); $i++)
-                                <span class="h-[18px] flex-1 rounded border-2 border-ink {{ $i < $done ? 'bg-ink' : '' }}"></span>
+                                <span class="h-[18px] flex-1 rounded border {{ $i < $done ? 'border-brass bg-brass' : 'border-dash' }}"></span>
                             @endfor
                         </div>
-                        <div class="text-[15px] font-[550]">{{ __('1 free game for every :count games you buy.', ['count' => $reward['threshold']]) }}</div>
+                        <div class="text-[15px] text-muted">{{ __('1 free game for every :count games you buy.', ['count' => $reward['threshold']]) }}</div>
                     </div>
                     @if($reward['eligible'])
-                        <div class="ticket-stub">
+                        <div class="split-side">
                             <div class="text-[15px] font-semibold">{{ trans_choice('You have :count unclaimed gift.|You have :count unclaimed gifts.', $reward['unclaimed']) }}</div>
-                            <form method="POST" action="{{ route('customer.claim-reward', $store) }}" data-once>@csrf<button type="submit" class="btn btn-ink w-full"><x-icon name="gift" />{{ __('Get the gift') }}</button></form>
+                            <form method="POST" action="{{ route('customer.claim-reward', $store) }}" data-once>@csrf<button type="submit" class="btn btn-primary w-full"><x-icon name="gift" />{{ __('Get the gift') }}</button></form>
                         </div>
                     @endif
                 </div>

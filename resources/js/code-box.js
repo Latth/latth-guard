@@ -1,6 +1,6 @@
 import { copyText } from './copy';
 
-/** Müşterinin giriş kodu bileti: kodu ister, gösterir ve yeni kod hakkına kadar sayar. */
+/** Müşterinin giriş kodu kutusu: kodu ister, gösterir ve yeni kod hakkına kadar sayar. */
 export default ({ url, key, slot, wait, messages }) => ({
     code: '',
     error: '',
