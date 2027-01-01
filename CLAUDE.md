@@ -121,6 +121,8 @@ Blade, Tailwind v4 and Alpine, bundled by Vite; nothing is loaded from a CDN.
 
 The English text is the key: `__('Add account')`. There is no `lang/en.json`; `lang/tr.json` is the list of all texts. `config('guard.locales')` lists the shipped languages. Every new text needs an entry in each `lang/*.json`, and unused entries must go: `LanguageTest` checks both. Validation messages are in `lang/{locale}/validation.php`. Numbers and dates go through `App\Utils\Format`.
 
+`README.md` has a translation in `docs/readme/README.{locale}.md` for every shipped language, with the same structure. Change them together.
+
 The super admin edits texts and adds languages under `/superadmin/languages` (`LanguageController`). The changes are stored in the `languages` table and never written to `lang/`, so an update does not conflict with them.
 
 Arabic runs right to left: `<html dir>` is set in `layouts/base`. Use the logical classes (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`), not `ml-`, `left-` or `text-left`.

@@ -38,3 +38,5 @@ To add a language to the project, for example Dutch:
 2. Copy `lang/tr/validation.php` to `lang/nl/validation.php` and translate it.
 3. Add `'nl' => 'Nederlands'` to `locales` in `config/guard.php`.
 4. Run `php artisan test --filter=LanguageTest`.
+
+The README has the same languages. `README.md` is the original and the translations are in `docs/readme`. If you change it, change all of them, with the same headings, tables and images.

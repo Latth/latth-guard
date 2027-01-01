@@ -1,147 +1,147 @@
+<div align="center">
+
+<img src="public/favicon.svg" width="80" alt="">
+
 # LatthGuard
+
+**Sell access to game accounts without sending login codes by hand.**
+
+Your customer enters a key, sees the account and gets the login code without asking you, at any hour.<br>It works with Steam, Rockstar, EA, Ubisoft and Epic Games, is free and open source, and runs on your own server.
 
 [![CI](https://github.com/Latth/latth-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/Latth/latth-guard/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-ffc845)](LICENSE)
 ![PHP 8.3+](https://img.shields.io/badge/PHP-8.3%2B-777bb4)
 
-[Türkçe](README.tr.md)
+**English** · [Türkçe](docs/readme/README.tr.md) · [Deutsch](docs/readme/README.de.md) · [Français](docs/readme/README.fr.md) · [Español](docs/readme/README.es.md) · [Português](docs/readme/README.pt.md) · [Italiano](docs/readme/README.it.md) · [Русский](docs/readme/README.ru.md) · [العربية](docs/readme/README.ar.md) · [简体中文](docs/readme/README.zh.md)
 
-A self-hosted panel for stores that sell access to game accounts. Customers enter a key, get the account, and fetch the login code themselves, so nobody has to send login codes by hand at three in the morning.
+[How it works](#how-it-works) · [Features](#features) · [Try it](#try-it-on-your-computer) · [Install](#install-it) · [Documentation](#documentation)
 
 ![Home page: the customer enters a key](docs/images/home.jpg)
 
+</div>
+
 ## How it works
 
-1. The store adds an account: the game, its username and password, and the mailbox or 2FA secret its login code comes from.
-2. It generates a key and sends it to the customer.
-3. The customer enters the key, signs in to the game, and presses a button when it asks for a code. LatthGuard reads the newest code mail, or calculates the 2FA code, and shows only that code.
+1. **You add an account:** the game, its username and password, and the mailbox or 2FA secret its login code comes from.
+2. **You generate a key** and send it to your customer.
+3. **Your customer enters the key,** signs in to the game and presses a button when the game asks for a code.
 
-The customer never sees the mailbox or the 2FA secret. Steam and Epic Games mails that could hand over the account, such as a password reset, are skipped. Rockstar, EA and Ubisoft do not say in the mail what a code is for, so [limit the number of codes](#supported-logins) for those games.
+For a Steam account, it goes like this:
+
+```mermaid
+sequenceDiagram
+    actor C as Customer
+    participant L as LatthGuard
+    participant M as Mailbox
+    C->>L: Enters the key
+    L-->>C: Username and password
+    C->>L: Asks for the login code
+    L->>M: Looks for the newest Steam Guard mail
+    M-->>L: Mail with the code
+    L-->>C: Only the code
+```
+
+The customer never sees the mailbox or the 2FA secret. Steam and Epic Games mails that could hand over the account, such as a password reset, are skipped. Rockstar, EA and Ubisoft do not say in the mail what a code is for, so [limit the number of codes](#which-logins-work) for those games.
+
+## Who is it for?
+
+| Role | What they can do |
+|---|---|
+| **Customer** | Open a game with a key, get login codes, collect gifts and report a problem |
+| **Store** | Add accounts, generate keys, follow sales and reports, and have its own page |
+| **Dealer** | Sell the games of your store under their own name, within the limits you set |
+| **Owner** | Run the whole site: stores, dealers, notices, platforms and languages |
 
 ## Features
 
-### For customers
+### For your customers
 
-| Account and login code | Own games and gifts |
+| Account page | Games and gifts |
 |---|---|
-| ![Account details with the login code](docs/images/account.jpg) | ![The games of a customer and a free game to claim](docs/images/rewards.jpg) |
+| ![Account page with the cover, the note of the store, the username and the password](docs/images/account.jpg) | ![The games of a customer and a free game to claim](docs/images/rewards.jpg) |
 
-- **Open a game with a key.** No sign-up and no email address. The page shows the username, the password, the end date of the key and a note from the store, with copy buttons.
-- **Get the login code at any hour.** Steam, Rockstar, EA, Ubisoft and Epic Games codes come from the account's mailbox. 2FA codes are calculated on the spot.
-- **Games with two logins.** GTA V on Steam also wants Rockstar, and FC 25 wants EA. The page shows both accounts as two steps, each with its own code button.
-- **Several games on one key.** The store can bind the game itself, or let the customer pick from the catalog.
-- **Optional account.** A username and password keep all keys in one place. No email is asked for.
-- **Gifts.** With the "buy 5, get 1 free" campaign, customers see their progress and claim the free game themselves.
-- **Report a problem.** Ten ready-made problems, an urgency and a description go to the store together with the key and the game.
-- Works on phones, in ten languages: English, Turkish, German, French, Spanish, Portuguese, Italian, Russian, Arabic and Chinese.
+- **No sign-up.** A key is enough to see the username, the password, the end date and your note.
+- **Codes day and night.** Steam, Rockstar, EA, Ubisoft and Epic Games codes come from the mailbox of the account. 2FA codes are calculated on the spot.
+- **Games with two logins.** GTA V on Steam also asks for a Rockstar account, and FC 25 for an EA account. The page shows both as numbered steps, each with its own code button.
+- **Several games on one key.** You choose the games, or the customer picks them from your catalog.
+- **Gifts.** With "buy 5, get 1 free", customers see how many games are left and claim the free one themselves.
+- **Help with problems.** The customer picks a problem from a list and describes it. The report reaches you with the key and the game.
+- **All keys in one place.** Customers who want to can open an account with a username and a password. No email is asked for.
 
-### For stores
+### For your store
 
 | Panel | Generating keys |
 |---|---|
 | ![Store panel with sales figures](docs/images/panel.jpg) | ![Form for generating keys](docs/images/keys.jpg) |
 
+- **Accounts:** Search for a game on Steam, and its name and cover are filled in. Save a mailbox once and use it for many accounts.
+- **Keys:** Generate up to 1,000 keys at once. You set the number of games, the lifetime, the wait between two codes and the most codes per login.
+- **Sales:** See best sellers, recent activity and open reports on one page.
+- **Your own page:** Your name, logo and contact links at `/your-store`, on a subdomain or on [your own domain](docs/custom-domain.md).
+
+![Store page with the key form, recent sales and games](docs/images/store.jpg)
+
+<details>
+<summary><b>All store features</b></summary>
+
 **Accounts**
 
-- Search for the game on Steam: the name, app ID and cover are filled in. A picture or short video of your own works too.
+- Instead of the Steam cover, you can use your own picture or a short video.
 - Add a second login to a game that asks for one. For a game picked from Steam, the right platform is suggested.
-- Choose where the code of each login comes from: email, a 2FA app such as Google Authenticator, both, or no code at all. The 2FA secret can be read from a picture of the QR code.
-- Save a mailbox once and pick it for every account that uses it. A new password is entered in one place.
-- Mark a game as open to everyone or as opening only with its own key, and leave a note for the customer.
-- Download all accounts as JSON. The file contains the passwords in plain text, so keep it safe.
+- The code of each login can come by email, from a 2FA app such as Google Authenticator, both ways or not at all. The 2FA secret can be read from a picture of the QR code.
+- A game can be open to everyone or open only with its own key. You can leave a note for the customer.
+- You can download all accounts as JSON. The file contains the passwords in plain text, so keep it safe.
 
 **Keys**
 
-- Generate up to 1,000 keys at once, with your own prefix, and download them as a TXT file.
-- Set the number of games (1 to 10), the lifetime, the wait between two codes and the most codes a login may give. The lifetime starts when the customer first uses the key.
+- Put your own prefix in front of the keys and download them as a TXT file.
+- A key can hold 1 to 10 games. Its lifetime starts when the customer first uses it.
 - Search by key or game, and filter by active, unused, expired and disabled.
 - Change a game, add another one, turn a key off, or reset its wait and code count. You also see the first and last use and the last IP address.
 
 **Customers and sales**
 
-- Dashboard with used keys, activity of the last 24 hours, best sellers, recent activity and a few suggestions.
-- Problem reports with a status: new, in progress, solved.
-- Five ready-made campaigns, and announcements you write yourself.
+- Each report has a status: new, in progress or solved.
+- Turn on one of five ready-made campaigns, or write your own announcement.
+- Your page shows recent sales, featured games, the reviews you add and a catalog with search.
 
-**Your own page**
+</details>
 
-![Store page with the key form, recent sales and games](docs/images/store.jpg)
+### For your dealers
 
-- Key form, recent sales, featured games, reviews that you add, and a searchable catalog.
-- Your own name, logo and page address, changed in the panel. WhatsApp, Discord, email and website links are shown here and next to the login code.
-- Opens at `/your-store`, on a subdomain or on [your own domain](docs/custom-domain.md).
+Dealers apply with an invite code that works once. After you approve them, they have their own panel, page, keys and customers. You decide:
 
-### For dealers
+- which accounts they can sell, and how many keys they can generate for each
+- how many keys they can generate in total
+- their level: bronze, silver or gold. An account can be reserved for a level and above.
 
 ![Settings of a dealer: level, key quota and account access](docs/images/dealer.jpg)
 
-Dealers sell the games of the main store under their own name. They apply with an invite code that works once. After the approval they have their own panel, store page, keys and customers.
+### For the owner of the site
 
-- Choose which accounts a dealer can sell, and for how many keys each.
-- Set a total key quota, or none.
-- Bronze, silver and gold levels: give an account a lowest level, and it opens or closes as the level of a dealer changes.
+- **Stores:** See every store with its keys and customers. You can turn off the panel of a store; the keys it has sold keep working.
+- **Customers:** Look up the customers of a store and give them gift keys.
+- **Notices:** Write to all stores, or to customers too.
+- **Platforms:** Steam, Rockstar, EA App, Ubisoft Connect, Epic Games, Xbox and PlayStation are ready. You can add others.
+- **Look:** Set your own name, logo and time zone in [`.env`](docs/configuration.md).
 
-### For the owner
+### In ten languages
 
-- See all stores, with their key and customer counts. Turn off the panel of a store without breaking the keys it has sold.
-- Look up the customers of a store and give them gift keys.
-- Publish notices for stores, or for customers too.
-- Add platforms. Steam, Rockstar, EA App, Ubisoft Connect, Epic Games, Xbox and PlayStation are there from the start.
-- Change every text of the site in the panel, choose which languages visitors can pick, and add new ones. Translate on the page, or download the language file and load it back. Updates keep your changes.
-- Use your own name, logo and time zone, all from [`.env`](docs/configuration.md).
-
-### API
-
-Connect a shop or a Discord bot: list the games, generate a key, add a game to a key, and get account details, email codes and 2FA codes. The limits and waits are the same as on the site. Stores create their API keys in the panel and can limit them to one domain.
-
-```bash
-curl -X POST https://guard.example.com/api/create-key \
-  -H "Authorization: Bearer lg_live_..." \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json" \
-  -d '{"account_id": 1, "end_date": 30}'
-```
-
-See the [API documentation](docs/api.md).
-
-### Security
-
-- Account passwords, mailbox passwords and 2FA secrets are encrypted in the database. API keys are stored only as a hash.
-- The panel has no password to steal: a six-digit code comes by email and expires after 3 minutes.
-- Each store reaches only its own records. Tests open every page as a visitor, customer, store and dealer.
-- Attempts on keys, logins and the API are limited.
-- Fonts and scripts come from your own server, and a content security policy blocks foreign scripts.
-- Every change is tested on PHP 8.3 and 8.4 with SQLite and MySQL, and scanned for leaked secrets and vulnerable dependencies.
-
-## Supported logins
-
-| Platform | Code by email | 2FA app |
-|---|---|---|
-| Steam | Yes, found by the username in the mail | No, its mobile app uses another kind of code |
-| Rockstar, EA App, Ubisoft Connect, Epic Games | Yes, found by the address the mail is sent to | Yes |
-| Xbox, PlayStation and platforms you add | No | Yes |
-
-![A game with two logins: Steam first, then EA with its own code](docs/images/two-logins.jpg)
-
-Each of them can be the only login of a game or the second one. Many accounts can share one mailbox.
-
-A Rockstar, EA or Ubisoft code can also confirm a new password or email address, and neither the mail nor the 2FA app tells the difference. Set "Most codes per login" when you generate keys for these games.
-
-## Supported mailboxes
-
-| Provider | How it connects |
+| The same page in three languages | Editing the texts in the panel |
 |---|---|
-| Gmail, Yahoo, AOL, iCloud, Yandex, Mail.ru, Fastmail | App password |
-| GMX, Zoho, Web.de and [many more](docs/configuration.md#login-code-mailboxes) | Password or app password, depending on the provider |
-| Your own domain | The mail server of common hosts is found automatically; others can be [added](docs/configuration.md#login-code-mailboxes) |
-| Outlook, Hotmail, Microsoft 365 | Sign-in on the page of Microsoft, after a [one-time setup](docs/configuration.md#outlook-and-hotmail) by the owner |
-| Proton | Not supported |
+| ![Home page on three phones, in German, Arabic and Chinese](docs/images/languages.jpg) | ![Panel page where the Spanish texts are edited](docs/images/texts.jpg) |
 
-IMAP must be turned on in the mailbox, except for Microsoft.
+English, Turkish, German, French, Spanish, Portuguese, Italian, Russian, Arabic and Chinese are included. Arabic pages run from right to left. In the panel you can:
 
-## Try it
+- change every text of the site
+- choose which languages visitors can pick, and the one new visitors see
+- add a language, and translate it on the page or in a file
 
-You need PHP 8.3+, Composer and Node.js 22+. SQLite is enough.
+Updates do not erase your changes.
+
+## Try it on your computer
+
+You need PHP 8.3 or newer, Composer and Node.js 22 or newer. You do not need a database server.
 
 ```bash
 git clone https://github.com/Latth/latth-guard.git
@@ -151,43 +151,104 @@ php artisan db:seed --class=DemoSeeder
 php artisan serve
 ```
 
-`composer setup` asks a few questions: enter your email, and accept the suggested answers for the rest. Open http://localhost:8000 and enter the key `NOVA-DEMO`. For the panel, print a login link:
+`composer setup` asks a few questions. Enter your email and accept the suggested answers for the rest. Then look around:
 
-```bash
-php artisan guard:login-link nova@example.com
-```
+| To see | Do this |
+|---|---|
+| The customer page | Open http://localhost:8000 and enter the key `NOVA-DEMO` |
+| The panel of a store | Run `php artisan guard:login-link nova@example.com` and open the link |
+| The panel of a dealer | The same command with `pixel@example.com` |
+| The pages of the owner | The same command with the email you entered during the setup |
+| A customer with a gift | Log in on the customer page as `demo` with the password `demo-password` |
 
-For the panel of a dealer, use `pixel@example.com`. To see a customer account with a gift, log in as `demo` with the password `demo-password`.
-
-The demo accounts are invented, so no code arrives by email. The 2FA codes of Grand Theft Auto V (Steam and Rockstar) and EA SPORTS FC 25 (Steam and EA) work.
+The demo accounts are invented, so no code arrives by email. The 2FA codes of Grand Theft Auto V and EA SPORTS FC 25 work.
 
 ## Install it
 
-The [installation guide](docs/installation.md) covers a normal server and Docker. In short, with Docker:
+LatthGuard runs on a normal server with PHP or with Docker. The [installation guide](docs/installation.md) explains both, step by step. In short, with Docker:
 
 ```bash
-cp .env.example .env        # set APP_URL and DB_PASSWORD
-docker compose up -d --build
-docker compose exec app php artisan guard:install --skip-env --email=you@example.com
+git clone https://github.com/Latth/latth-guard.git
+cd latth-guard
+cp .env.example .env
 ```
 
-SQLite, MySQL and MariaDB are supported. No cron job or queue worker is needed.
+In `.env`, set `APP_URL` to the address people will open, and `DB_PASSWORD` to a new password. Then:
+
+```bash
+docker compose up -d --build
+docker compose exec app php artisan guard:install --skip-env --email=you@example.com
+docker compose exec app php artisan guard:login-link you@example.com
+```
+
+The last command prints a link that opens your panel. SQLite, MySQL and MariaDB are supported. You need no cron job or queue worker.
 
 | Command | What it does |
 |---|---|
 | `php artisan guard:install` | Asks for the settings, prepares the database and creates the main store |
-| `php artisan guard:login-link <email>` | Prints a panel login link that works once, for 10 minutes |
-| `php artisan guard:reencrypt` | Encrypts the stored passwords with a new `APP_KEY`. Put the old one in `APP_PREVIOUS_KEYS` first |
+| `php artisan guard:login-link <email>` | Prints a link to log in to the panel. It works once, for 10 minutes |
+| `php artisan guard:reencrypt` | Encrypts the saved passwords with a new `APP_KEY`. Put the old one in `APP_PREVIOUS_KEYS` first |
+
+## Which logins work?
+
+A game can have one login or two, such as Steam first and then EA. Many accounts can share one mailbox.
+
+| Platform | Code by email | 2FA app |
+|---|---|---|
+| Steam | Yes, found by the username in the mail | No, the Steam app uses another kind of code |
+| Rockstar, EA App, Ubisoft Connect, Epic Games | Yes, found by the address the mail is sent to | Yes |
+| Xbox, PlayStation and platforms you add | No | Yes |
+
+![A game with two logins: Steam first, then EA with its own code](docs/images/two-logins.jpg)
+
+**Good to know:** A Rockstar, EA or Ubisoft code can also confirm a new password or email address, and neither the mail nor the 2FA app tells the difference. Fill in "Most codes per login" when you generate keys for these games.
+
+## Which mailboxes work?
+
+| Provider | How it connects |
+|---|---|
+| Gmail, Yahoo, AOL, iCloud, Yandex, Mail.ru, Fastmail | With an app password |
+| GMX, Zoho, Web.de and [many more](docs/configuration.md#login-code-mailboxes) | With the password or an app password, depending on the provider |
+| Your own domain | The mail server of common hosts is found automatically. You can [add others](docs/configuration.md#login-code-mailboxes) |
+| Outlook, Hotmail, Microsoft 365 | You sign in on the page of Microsoft. The owner [sets this up once](docs/configuration.md#outlook-and-hotmail) |
+| Proton | Not supported |
+
+IMAP must be turned on in the mailbox, except for Microsoft.
+
+## API
+
+Connect your shop or your Discord bot: list games, generate a key, add a game to a key, and get account details and login codes. Limits and waits are the same as on the site. You create an API key in the panel and can limit it to one domain.
+
+```bash
+curl -X POST https://guard.example.com/api/create-key \
+  -H "Authorization: Bearer lg_live_..." \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{"account_id": 1, "end_date": 30}'
+```
+
+See the [API documentation](docs/api.md) for all requests.
+
+## Security
+
+- **Encrypted:** Account passwords, mailbox passwords and 2FA secrets are encrypted in the database. Of API keys, only a hash is stored.
+- **No panel password:** A six-digit code comes by email and expires after 3 minutes.
+- **Separate stores:** Each store reaches only its own records. Tests open every page as a visitor, customer, store and dealer.
+- **Limited attempts:** Keys, logins and the API cannot be tried without end. Scripts from other sites are blocked.
+- **Tested:** Every change runs on PHP 8.3 and 8.4 with SQLite and MySQL, and is checked for leaked secrets and vulnerable packages.
 
 ## Documentation
 
-- [Installation](docs/installation.md): server, Docker, updates, backups
-- [Configuration](docs/configuration.md): every setting in `.env`
-- [Store domains](docs/custom-domain.md)
-- [API](docs/api.md)
-- [Contributing](CONTRIBUTING.md) and [security reports](SECURITY.md)
+| Page | What is inside |
+|---|---|
+| [Installation](docs/installation.md) | Server, Docker, updates and backups |
+| [Configuration](docs/configuration.md) | Every setting in `.env` |
+| [Store domains](docs/custom-domain.md) | Subdomains and a store's own domain |
+| [API](docs/api.md) | Requests and answers |
+| [Contributing](CONTRIBUTING.md) | Development, tests and [adding a language](CONTRIBUTING.md#texts-and-languages) |
+| [Security](SECURITY.md) | How to report a security problem |
 
-Built with Laravel 12, Tailwind CSS and Alpine.js. Ten languages are included, and the panel can add others; to ship one with the project, see [Texts and languages](CONTRIBUTING.md#texts-and-languages).
+LatthGuard is built with Laravel 12, Tailwind CSS and Alpine.js.
 
 Found a bug or have an idea? [Open an issue](https://github.com/Latth/latth-guard/issues).
 
