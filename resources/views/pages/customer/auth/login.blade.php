@@ -1,4 +1,4 @@
-@extends('pages.customer.auth.layout', ['covers' => ['hourglass' => '', 'root' => 'mt-[70px]']])
+@extends('pages.customer.auth.layout')
 
 @section('title', __('Log in'))
 @section('headline', __('Your games are waiting.'))

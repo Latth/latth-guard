@@ -6,13 +6,17 @@
     <div class="flex flex-col items-center">
         <h1 class="hero-title mt-4 text-center">{{ __('Enter your key, start playing.') }}</h1>
 
-        <div class="mt-10 flex w-full max-w-[1060px] justify-center gap-4" aria-hidden="true">
-            @foreach(['last-bend' => 'mt-[54px] hidden sm:block', 'deep-route' => 'mt-[18px]', 'orbit-9' => '', 'north-line' => 'mt-[26px]', 'neon-harbor' => 'mt-[62px] hidden sm:block'] as $cover => $class)
-                <img src="{{ asset("img/covers/art/{$cover}.svg") }}" alt="" width="300" height="450" class="{{ $class }} h-auto max-w-[212px] min-w-0 flex-1 self-start rounded-lg">
-            @endforeach
-        </div>
+        @if($covers->isNotEmpty())
+            {{-- Ortadaki kapak en yukarıda durur; dar ekranda kenardakiler gizlenir --}}
+            @php $steps = ['mt-[54px] hidden sm:block', 'mt-[18px]', '', 'mt-[26px]', 'mt-[62px] hidden sm:block']; @endphp
+            <div class="mt-10 flex w-full max-w-[1060px] justify-center gap-4" aria-hidden="true">
+                @foreach($covers as $account)
+                    <div class="{{ $steps[$loop->index + ($covers->count() < 4 ? 1 : 0)] }} max-w-[212px] min-w-0 flex-1 self-start"><x-cover :account="$account" /></div>
+                @endforeach
+            </div>
+        @endif
 
-        <div class="relative -mt-12 w-full max-w-[940px] md:-mt-24">
+        <div class="relative w-full max-w-[940px] {{ $covers->isNotEmpty() ? '-mt-12 md:-mt-24' : 'mt-10' }}">
             <div class="split-card shadow-[0_24px_60px_-12px_rgb(0_0_0/0.75)]">
                 <div class="split-body">@include('includes.key-form')</div>
                 @if($lastGames !== null)

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\RegisterCustomerRequest;
+use App\Models\Account;
 use App\Models\Customer;
 use App\Models\LicenseKey;
 use App\Models\Store;
@@ -14,7 +15,7 @@ class CustomerAuthController extends Controller
 {
     public function showLogin()
     {
-        return view('pages.customer.auth.login');
+        return view('pages.customer.auth.login', ['covers' => Account::showcase(2)]);
     }
 
     public function login(Request $request)
@@ -44,7 +45,7 @@ class CustomerAuthController extends Controller
 
     public function showRegister()
     {
-        return view('pages.customer.auth.register');
+        return view('pages.customer.auth.register', ['covers' => Account::showcase(2)]);
     }
 
     public function register(RegisterCustomerRequest $request)

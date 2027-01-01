@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -45,6 +46,21 @@ class Account extends Model
     public function store(): BelongsTo
     {
         return $this->belongsTo(Store::class);
+    }
+
+    /** Ana sayfa ve giriş sayfalarında görünen kapaklar: en son eklenen, kapağı olan herkese açık oyunlar. */
+    public static function showcase(int $count): Collection
+    {
+        return static::query()
+            ->where('show_for_all', 1)
+            ->where(fn ($query) => $query->where('steam_app_id', '!=', '')->orWhere('custom_cover_url', '!=', ''))
+            ->whereRelation('store', 'global_access', true)
+            ->latest('id')
+            ->limit(50)
+            ->get(['id', 'title', 'steam_app_id', 'custom_cover_url'])
+            ->unique('title')
+            ->take($count)
+            ->values();
     }
 
     /** Anahtar sahibine gösterilecek hali: e-posta bilgileri olmadan. */

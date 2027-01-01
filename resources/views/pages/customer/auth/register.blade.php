@@ -1,4 +1,4 @@
-@extends('pages.customer.auth.layout', ['covers' => ['deep-route' => 'mt-[70px]', 'last-bend' => '']])
+@extends('pages.customer.auth.layout')
 
 @section('title', __('Create account'))
 @section('headline', __('Never lose a key.'))

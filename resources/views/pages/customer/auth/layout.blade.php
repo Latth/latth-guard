@@ -10,10 +10,12 @@
             </div>
             @yield('form')
         </div>
-        <div class="hidden flex-1 gap-[18px] lg:flex" aria-hidden="true">
-            @foreach($covers as $cover => $class)
-                <img src="{{ asset("img/covers/{$cover}.svg") }}" alt="" width="300" height="450" class="{{ $class }} h-auto min-w-0 flex-1 self-start rounded-lg">
-            @endforeach
-        </div>
+        @if($covers->isNotEmpty())
+            <div class="hidden flex-1 justify-center gap-[18px] lg:flex" aria-hidden="true">
+                @foreach($covers as $account)
+                    <div class="{{ $loop->last && ! $loop->first ? 'mt-[70px]' : '' }} max-w-[300px] min-w-0 flex-1 self-start"><x-cover :account="$account" /></div>
+                @endforeach
+            </div>
+        @endif
     </div>
 @endsection

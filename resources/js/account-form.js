@@ -7,6 +7,7 @@ export default ({ searchUrl, title, appId, cover, secret }) => ({
     results: [],
     qrStatus: '',
     request: null,
+    filledCover: '',
 
     get preview() {
         return this.cover || (this.appId ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${encodeURIComponent(this.appId)}/library_600x900_2x.jpg` : '');
@@ -32,6 +33,17 @@ export default ({ searchUrl, title, appId, cover, secret }) => ({
         this.title = game.name;
         this.appId = String(game.id);
         this.results = [];
+
+        // Önceki oyun için kendiliğinden yazılmış adres kalmasın
+        if (this.cover === this.filledCover) this.cover = '';
+        this.filledCover = '';
+
+        // Bilinen adreste kapağı olmayan yeni oyunlarda Steam'in verdiği adres yazılır
+        const image = new Image();
+        image.onerror = () => {
+            if (this.appId === String(game.id) && !this.cover && game.cover) this.cover = this.filledCover = game.cover;
+        };
+        image.src = this.preview;
     },
 
     async readQr(event, messages) {

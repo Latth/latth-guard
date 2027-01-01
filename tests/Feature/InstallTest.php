@@ -83,7 +83,7 @@ test('demo data fills every page and can be added only once', function () {
     expect([Store::count(), LicenseKey::count(), Customer::count()])->toBe($counts);
 
     $store = Store::firstWhere('slug', 'nova-games');
-    $this->get('/nova-games')->assertOk()->assertSee('Deep Route');
+    $this->get('/nova-games')->assertOk()->assertSee('Cyberpunk 2077');
     $this->post('/account-details', ['code' => 'NOVA-DEMO'])->assertRedirect('/game-select');
-    $this->actingAs($store)->get('/store/dashboard')->assertOk()->assertSee('Last Bend');
+    $this->actingAs($store)->get('/store/dashboard')->assertOk()->assertSee('ELDEN RING');
 });

@@ -62,7 +62,7 @@ php artisan serve
 php artisan guard:login-link nova@example.com
 ```
 
-The demo accounts are invented, so Steam Guard codes do not arrive there. The 2FA code of the game Hourglass works.
+The demo accounts are invented, so Steam Guard codes do not arrive there. The 2FA code of the game Grand Theft Auto V works.
 
 ## Install it
 

@@ -15,20 +15,20 @@ use App\Services\KeyService;
 use Illuminate\Database\Seeder;
 
 /**
- * Uygulamayı denemek için örnek veriler. Oyunlar ve hesaplar uydurmadır.
+ * Uygulamayı denemek için örnek veriler. Hesaplar uydurmadır; kapaklar Steam'den gelir.
  *
  *   php artisan db:seed --class=DemoSeeder
  */
 class DemoSeeder extends Seeder
 {
     private const GAMES = [
-        ['Deep Route', 'deep-route', 'Steam', 'email', true],
-        ['Last Bend', 'last-bend', 'Steam', 'email', true],
-        ['North Line', 'north-line', 'Steam', 'none', true],
-        ['Neon Harbor', 'neon-harbor', 'Steam', 'none', true],
-        ['Hourglass', 'hourglass', 'Rockstar', 'totp', true],
-        ['Orbit 9', 'orbit-9', 'Steam', 'email', false],
-        ['Root', 'root', 'Steam', 'email', false],
+        ['Cyberpunk 2077', 1091500, 'Steam', 'email', true],
+        ['ELDEN RING', 1245620, 'Steam', 'email', true],
+        ['Forza Horizon 5', 1551360, 'Steam', 'none', true],
+        ['Hogwarts Legacy', 990080, 'Steam', 'none', true],
+        ['Grand Theft Auto V', 271590, 'Rockstar', 'totp', true],
+        ["Baldur's Gate 3", 1086940, 'Steam', 'email', false],
+        ['The Witcher 3: Wild Hunt', 292030, 'Steam', 'email', false],
     ];
 
     public function run(KeyService $keys): void
@@ -58,9 +58,9 @@ class DemoSeeder extends Seeder
         $this->command?->info('Store page: '.url('/nova-games').' | panel login: nova@example.com | customer login: demo / demo-password | key: NOVA-DEMO');
     }
 
-    private function createAccount(Store $store, int $number, string $title, string $cover, string $platform, string $otpType, bool $public): Account
+    private function createAccount(Store $store, int $number, string $title, int $appId, string $platform, string $otpType, bool $public): Account
     {
-        $username = 'nova_'.str_replace('-', '', $cover).sprintf('%02d', $number);
+        $username = sprintf('nova_player%02d', $number);
 
         return $store->accounts()->create([
             'title' => $title,
@@ -72,7 +72,7 @@ class DemoSeeder extends Seeder
             'password' => $otpType === 'email' ? 'demo-mail-pass' : null,
             'has_rockstar' => $otpType === 'totp',
             'rockstar_secret' => $otpType === 'totp' ? 'JBSWY3DPEHPK3PXP' : null,
-            'custom_cover_url' => "/img/covers/{$cover}.svg",
+            'steam_app_id' => (string) $appId,
             'show_for_all' => $public,
             'min_tier' => $public ? null : 'silver',
             'notes' => 'Switch Steam to offline mode after signing in. Do not change the password or the email of the account.',

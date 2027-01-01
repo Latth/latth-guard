@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\BindGameRequest;
 use App\Http\Requests\CheckCodeRequest;
 use App\Http\Requests\StoreReportRequest;
+use App\Models\Account;
 use App\Models\AccountReport;
 use App\Models\KeySlot;
 use App\Models\LicenseKey;
@@ -24,7 +25,9 @@ class CustomerController extends Controller
         $key = LicenseKey::firstWhere('use_key', session('customer_code_info.use_key'));
         $lastGames = $key?->isUsable() ? $key->gameTitles() : null;
 
-        return view('pages.customer.index', compact('lastGames'));
+        $covers = Account::showcase(5);
+
+        return view('pages.customer.index', compact('lastGames', 'covers'));
     }
 
     public function show(Request $request)

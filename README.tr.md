@@ -62,7 +62,7 @@ php artisan serve
 php artisan guard:login-link nova@example.com
 ```
 
-Demo hesapları uydurma olduğu için onlara Steam Guard kodu gelmez. Hourglass oyununun 2FA kodu çalışır.
+Demo hesapları uydurma olduğu için onlara Steam Guard kodu gelmez. Grand Theft Auto V oyununun 2FA kodu çalışır.
 
 ## Kur
 
