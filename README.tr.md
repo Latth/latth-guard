@@ -32,7 +32,7 @@ Müşteri posta kutusunu da 2FA anahtarını da görmez. Şifre sıfırlama gibi
 - **İsteğe bağlı hesap.** Kullanıcı adı ve şifreyle bütün anahtarlar tek yerde durur. E-posta istenmez.
 - **Hediyeler.** "5 al 1 hediye" kampanyasında müşteri kaç oyun kaldığını görür ve hediyesini kendisi alır.
 - **Sorun bildirme.** On hazır sorundan birini, aciliyeti ve açıklamayı seçip yazar. Rapor, anahtar ve oyun bilgisiyle mağazaya gider.
-- Telefonda da çalışır; Türkçe ve İngilizcedir.
+- Telefonda da çalışır. On dilde hazır gelir: Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Portekizce, İtalyanca, Rusça, Arapça ve Çince.
 
 ### Mağaza için
 
@@ -85,7 +85,8 @@ Bayiler ana mağazanın oyunlarını kendi adlarıyla satar. Tek kullanımlık d
 - Mağazanın müşterilerini ara ve onlara hediye anahtar ver.
 - Mağazalara, istersen müşterilere de bildirim yayınla.
 - Platform ekle. Steam, Rockstar, Epic Games, Xbox ve PlayStation hazır gelir.
-- Kendi adını, logonu, dilini ve saat dilimini kullan; hepsi [`.env`](docs/configuration.md) dosyasında.
+- Sitenin bütün metinlerini panelden değiştir, ziyaretçilerin seçebileceği dilleri belirle, yeni dil ekle. Çeviriyi sayfada yap ya da dil dosyasını indirip geri yükle. Güncellemeler değişikliklerini silmez.
+- Kendi adını, logonu ve saat dilimini kullan; hepsi [`.env`](docs/configuration.md) dosyasında.
 
 ### API
 
@@ -172,7 +173,7 @@ Arayüzün Türkçe açılması için `.env` dosyasında `APP_LOCALE=tr` yap.
 - [API](docs/api.tr.md) (Türkçe)
 - [Katkı](CONTRIBUTING.md) ve [güvenlik bildirimi](SECURITY.md)
 
-Laravel 12, Tailwind CSS ve Alpine.js ile yazıldı. Türkçe ve İngilizce hazır gelir; [yeni dil](CONTRIBUTING.md#texts-and-languages) için iki çeviri dosyası ve ayarlarda bir satır yeter.
+Laravel 12, Tailwind CSS ve Alpine.js ile yazıldı. On dil hazır gelir, panelden yenisi eklenir; bir dili projeye eklemek için [Texts and languages](CONTRIBUTING.md#texts-and-languages) bölümüne bak.
 
 Hata mı buldun, fikrin mi var? [Issue aç](https://github.com/Latth/latth-guard/issues).
 

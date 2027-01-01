@@ -96,7 +96,7 @@
                 <dl>
                     <div class="flex justify-between gap-4 border-t border-line py-3"><dt class="text-muted">{{ __('Status') }}</dt><dd><x-key-status :key="$key" /></dd></div>
                     @foreach($facts as $label => $value)
-                        <div class="flex justify-between gap-4 border-t border-line py-3"><dt class="text-muted">{{ $label }}</dt><dd class="text-right font-semibold">{{ $value }}</dd></div>
+                        <div class="flex justify-between gap-4 border-t border-line py-3"><dt class="text-muted">{{ $label }}</dt><dd class="text-end font-semibold">{{ $value }}</dd></div>
                     @endforeach
                 </dl>
             </div>

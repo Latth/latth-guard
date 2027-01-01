@@ -18,7 +18,7 @@ class InstallGuard extends Command
     protected $signature = 'guard:install
         {--name= : Application name}
         {--url= : Public address, for example https://guard.example.com}
-        {--locale= : Default language (en or tr)}
+        {--locale= : Default language, for example en, tr or de}
         {--db= : Database: sqlite, mysql or mariadb}
         {--db-host= : Database host}
         {--db-port= : Database port}

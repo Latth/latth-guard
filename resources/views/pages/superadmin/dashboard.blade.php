@@ -39,7 +39,7 @@
         <nav aria-label="{{ __('Shortcuts') }}" class="flex flex-col gap-3.5">
             <x-heading>{{ __('Shortcuts') }}</x-heading>
             @foreach([['superadmin.stores', 'store', __('Stores')], ['superadmin.dealers', 'users', __('Dealers')], ['superadmin.notifications', 'bell', __('Notices')], ['superadmin.platforms', 'layers', __('Platforms')]] as [$route, $icon, $text])
-                <a href="{{ route($route) }}" class="card flex min-h-[66px] items-center gap-3.5 !py-0 text-[16.5px] font-[650] hover:bg-surface-2"><x-icon :name="$icon" size="21" class="text-brass" />{{ $text }}<x-icon name="arrow" size="17" class="ml-auto text-muted" /></a>
+                <a href="{{ route($route) }}" class="card flex min-h-[66px] items-center gap-3.5 !py-0 text-[16.5px] font-[650] hover:bg-surface-2"><x-icon :name="$icon" size="21" class="text-brass" />{{ $text }}<x-icon name="arrow" size="17" class="ms-auto text-muted" /></a>
             @endforeach
         </nav>
     </div>

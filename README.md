@@ -32,7 +32,7 @@ The customer never sees the mailbox or the 2FA secret. Mails that could hand ove
 - **Optional account.** A username and password keep all keys in one place. No email is asked for.
 - **Gifts.** With the "buy 5, get 1 free" campaign, customers see their progress and claim the free game themselves.
 - **Report a problem.** Ten ready-made problems, an urgency and a description go to the store together with the key and the game.
-- Works on phones, in English and Turkish.
+- Works on phones, in ten languages: English, Turkish, German, French, Spanish, Portuguese, Italian, Russian, Arabic and Chinese.
 
 ### For stores
 
@@ -85,7 +85,8 @@ Dealers sell the games of the main store under their own name. They apply with a
 - Look up the customers of a store and give them gift keys.
 - Publish notices for stores, or for customers too.
 - Add platforms. Steam, Rockstar, Epic Games, Xbox and PlayStation are there from the start.
-- Use your own name, logo, language and time zone, all from [`.env`](docs/configuration.md).
+- Change every text of the site in the panel, choose which languages visitors can pick, and add new ones. Translate on the page, or download the language file and load it back. Updates keep your changes.
+- Use your own name, logo and time zone, all from [`.env`](docs/configuration.md).
 
 ### API
 
@@ -170,7 +171,7 @@ SQLite, MySQL and MariaDB are supported. No cron job or queue worker is needed.
 - [API](docs/api.md)
 - [Contributing](CONTRIBUTING.md) and [security reports](SECURITY.md)
 
-Built with Laravel 12, Tailwind CSS and Alpine.js. English and Turkish are included; [another language](CONTRIBUTING.md#texts-and-languages) needs two translated files and one line in the settings.
+Built with Laravel 12, Tailwind CSS and Alpine.js. Ten languages are included, and the panel can add others; to ship one with the project, see [Texts and languages](CONTRIBUTING.md#texts-and-languages).
 
 Found a bug or have an idea? [Open an issue](https://github.com/Latth/latth-guard/issues).
 

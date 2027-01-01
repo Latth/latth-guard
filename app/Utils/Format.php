@@ -10,9 +10,14 @@ class Format
 {
     public static function number(int|float $value, int $decimals = 0): string
     {
-        return app()->getLocale() === 'tr'
-            ? number_format($value, $decimals, ',', '.')
-            : number_format($value, $decimals);
+        // Ondalık ve binlik ayırıcı
+        [$decimal, $thousands] = match (app()->getLocale()) {
+            'tr', 'de', 'es', 'it', 'pt', 'nl', 'id' => [',', '.'],
+            'fr', 'ru', 'uk', 'pl', 'cs' => [',', "\u{00A0}"],
+            default => ['.', ','],
+        };
+
+        return number_format($value, $decimals, $decimal, $thousands);
     }
 
     public static function percent(int $value): string
@@ -23,7 +28,10 @@ class Format
     /** 12 Mar 2027 */
     public static function date(?DateTimeInterface $date): string
     {
-        return $date ? Carbon::instance($date)->isoFormat('D MMM YYYY') : '';
+        // Çince, Japonca ve Korecede yıl başta yazılır
+        $format = in_array(app()->getLocale(), ['zh', 'zh_TW', 'ja', 'ko'], true) ? 'll' : 'D MMM YYYY';
+
+        return $date ? Carbon::instance($date)->isoFormat($format) : '';
     }
 
     /** Son bir haftada "2 saat önce", daha eskisinde tarih. */

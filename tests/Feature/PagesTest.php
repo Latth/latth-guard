@@ -45,7 +45,7 @@ test('super admin pages open', function () {
     makeKey($dealer, ['customer_id' => $customer->id, 'use_key' => 'BUYER-KEY']);
     $this->actingAs($this->store);
 
-    foreach (['dashboard', 'stores', 'notifications', 'platforms', 'dealers', "dealers/{$dealer->id}"] as $page) {
+    foreach (['dashboard', 'stores', 'notifications', 'platforms', 'languages', 'languages/tr', 'languages/en?show=changed', 'dealers', "dealers/{$dealer->id}"] as $page) {
         $this->get('/superadmin/'.$page)->assertOk();
     }
     $this->get("/superadmin/stores/{$dealer->id}/customers")->assertOk()->assertSee('BUYER-KEY');

@@ -39,11 +39,11 @@
                             @foreach($topGames as $game)
                                 <tr>
                                     <th scope="row"><x-game :account="$game->account" :title="$game->title" /></th>
-                                    <td class="end max-md:!ml-0">{{ Format::number($game->sales) }}</td>
+                                    <td class="end max-md:!ms-0">{{ Format::number($game->sales) }}</td>
                                     <td class="max-md:flex-1">
                                         <span class="flex items-center gap-2.5">
                                             <span class="bar flex-1" aria-hidden="true"><span style="width: {{ round($game->sales / $topGames->first()->sales * 100) }}%"></span></span>
-                                            <span class="min-w-11 text-right">{{ Format::percent($game->share) }}</span>
+                                            <span class="min-w-11 text-end">{{ Format::percent($game->share) }}</span>
                                         </span>
                                     </td>
                                 </tr>

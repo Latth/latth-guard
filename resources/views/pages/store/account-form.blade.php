@@ -34,7 +34,7 @@
                         <x-field :label="__('Game name')" name="title" required maxlength="255" autocomplete="off" x-model="title" @input.debounce.300ms="search" />
                         <ul x-show="results.length" x-cloak class="absolute inset-x-0 z-10 mt-1.5 overflow-hidden rounded-lg border border-line bg-surface-3">
                             <template x-for="game in results" :key="game.id">
-                                <li><button type="button" @click="choose(game)" class="flex w-full items-center gap-3 px-3.5 py-2.5 text-left text-[15px] font-semibold hover:bg-surface-2"><img :src="game.tiny_image" alt="" class="h-8 w-auto rounded"><span x-text="game.name"></span></button></li>
+                                <li><button type="button" @click="choose(game)" class="flex w-full items-center gap-3 px-3.5 py-2.5 text-start text-[15px] font-semibold hover:bg-surface-2"><img :src="game.tiny_image" alt="" class="h-8 w-auto rounded"><span x-text="game.name"></span></button></li>
                             </template>
                         </ul>
                     </div>
@@ -113,7 +113,7 @@
             <button type="submit" form="account-form" class="btn btn-primary btn-lg">{{ $account->exists ? __('Save') : __('Add account') }}</button>
             <a href="{{ route('store.accounts') }}" class="btn btn-lg">{{ __('Cancel') }}</a>
             @if($account->exists)
-                <span class="sm:ml-auto"><x-delete-button :action="route('store.delete-account', $account)" label="" class="btn-lg" :confirm="__('Delete :name? Customers lose access to it at once.', ['name' => $account->title])">{{ __('Delete account') }}</x-delete-button></span>
+                <span class="sm:ms-auto"><x-delete-button :action="route('store.delete-account', $account)" label="" class="btn-lg" :confirm="__('Delete :name? Customers lose access to it at once.', ['name' => $account->title])">{{ __('Delete account') }}</x-delete-button></span>
             @endif
         </div>
     </div>

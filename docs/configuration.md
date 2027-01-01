@@ -8,7 +8,7 @@ All settings are in the `.env` file. After a change, run `php artisan optimize` 
 |---|---|---|
 | `APP_NAME` | `LatthGuard` | Name in the header, page titles and mails |
 | `APP_URL` | `http://localhost:8000` | Address people open. Also used in links in the panel |
-| `APP_LOCALE` | `en` | Language for new visitors: `en` or `tr`. Everyone can switch |
+| `APP_LOCALE` | `en` | Language for new visitors: `en`, `tr`, `de`, `fr`, `es`, `pt`, `it`, `ru`, `ar` or `zh`. A default chosen in the panel (Super admin → Languages) comes first. Everyone can switch |
 | `APP_TIMEZONE` | `UTC` | Time zone of the dates on the pages, for example `Europe/Istanbul` |
 | `APP_KEY` | written by the installer | Encrypts account passwords and 2FA keys. Never change it by hand |
 | `APP_DEBUG` | `false` | Shows error details to visitors. Only for development |

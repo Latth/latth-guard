@@ -71,7 +71,7 @@
                                 <form method="POST" action="{{ route('customer.enter-key', $key) }}">
                                     @csrf
                                     <input type="hidden" name="slot_id" value="{{ $slot->id }}">
-                                    <button type="submit" class="block w-full text-left" aria-label="{{ __('Open :game', ['game' => $slot->account->title]) }}">
+                                    <button type="submit" class="block w-full text-start" aria-label="{{ __('Open :game', ['game' => $slot->account->title]) }}">
                                         <x-cover :account="$slot->account" />
                                         <span class="flex min-h-10 items-center justify-between text-[14.5px] font-[650] text-brass">{{ __('Open') }}<x-icon name="arrow" size="15" /></span>
                                     </button>

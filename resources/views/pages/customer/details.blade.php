@@ -11,7 +11,7 @@
         <nav aria-label="{{ __('Your games') }}" class="mt-2 mb-8 flex flex-wrap gap-2.5">
             @foreach($slots as $item)
                 <a href="{{ route('customer.account-details', ['account' => $item->account_id]) }}" @if($item->is($slot)) aria-current="page" @endif
-                    class="flex items-center gap-2.5 rounded-[10px] border py-[7px] pr-4 pl-[7px] text-[15px] font-[650] {{ $item->is($slot) ? 'border-brass bg-surface-2' : 'border-line hover:bg-surface-2' }}">
+                    class="flex items-center gap-2.5 rounded-[10px] border py-[7px] pe-4 ps-[7px] text-[15px] font-[650] {{ $item->is($slot) ? 'border-brass bg-surface-2' : 'border-line hover:bg-surface-2' }}">
                     <x-cover :account="$item->account" :titled="false" class="!w-[30px] shrink-0 !rounded" />{{ $item->account->title }}
                 </a>
             @endforeach

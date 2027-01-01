@@ -17,8 +17,22 @@ return [
     // Ana alan adı. {slug}.<ana alan adı> mağaza sayfasını açar. Boşsa APP_URL'deki ad.
     'main_domain' => strtolower(env('MAIN_DOMAIN') ?: (string) parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
 
-    // Dil menüsündeki diller; her birinin lang/<kod>.json dosyası olmalı
-    'locales' => ['en' => 'English', 'tr' => 'Türkçe'],
+    // Uygulamayla gelen diller; her birinin lang/<kod>.json dosyası olmalı. Diğerleri panelde eklenir.
+    'locales' => [
+        'en' => 'English',
+        'tr' => 'Türkçe',
+        'de' => 'Deutsch',
+        'fr' => 'Français',
+        'es' => 'Español',
+        'pt' => 'Português',
+        'it' => 'Italiano',
+        'ru' => 'Русский',
+        'ar' => 'العربية',
+        'zh' => '简体中文',
+    ],
+
+    // app.locale seçili dile göre değişir; burada ayardaki dil kalır
+    'default_locale' => env('APP_LOCALE', 'en'),
 
     // X-Forwarded-* başlıklarına güvenilen proxy'ler (IP/CIDR listesi). Boş = hiçbiri, * = hepsi.
     'trusted_proxies' => env('TRUSTED_PROXIES') === '*' ? '*' : $list((string) env('TRUSTED_PROXIES', '')),

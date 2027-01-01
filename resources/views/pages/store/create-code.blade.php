@@ -39,7 +39,7 @@
                                 <input type="radio" name="account_id" value="{{ $account->id }}" x-model="account" class="sr-only">
                                 <x-cover :account="$account" />
                                 <span class="mt-1 block truncate font-mono text-[11.5px] tracking-tight text-muted">{{ $account->username }}</span>
-                                <span x-show="account === '{{ $account->id }}'" x-cloak class="absolute top-2.5 right-2.5 grid size-7 place-items-center rounded-md bg-brass text-ink"><x-icon name="check" size="17" /></span>
+                                <span x-show="account === '{{ $account->id }}'" x-cloak class="absolute top-2.5 end-2.5 grid size-7 place-items-center rounded-md bg-brass text-ink"><x-icon name="check" size="17" /></span>
                             </label>
                         @endforeach
                     </fieldset>

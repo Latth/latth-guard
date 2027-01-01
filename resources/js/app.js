@@ -98,6 +98,14 @@ function useFallbackCover(image) {
 document.addEventListener('error', (event) => event.target.matches?.('img[data-cover]') && useFallbackCover(event.target), true);
 document.querySelectorAll('img[data-cover]').forEach((image) => image.complete && image.naturalWidth === 0 && image.src && useFallbackCover(image));
 
+// <details data-popover>: dışına tıklanınca ya da Esc ile kapanır
+function closePopovers(except) {
+    document.querySelectorAll('details[data-popover][open]').forEach((popover) => popover !== except && (popover.open = false));
+}
+
+document.addEventListener('click', (event) => closePopovers(event.target.closest('details[data-popover]')));
+document.addEventListener('keydown', (event) => event.key === 'Escape' && closePopovers());
+
 // Mobil menü
 document.querySelectorAll('[data-menu-toggle]').forEach((button) =>
     button.addEventListener('click', () => {

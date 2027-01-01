@@ -28,11 +28,13 @@ CI runs the same checks on PHP 8.3 and 8.4, with SQLite and MySQL.
 
 ## Texts and languages
 
-English texts are written in the code: `__('Add account')`. The other languages are in `lang/<code>.json`, with the English text as the key. If you add or change a text, update these files; a test lists what is missing.
+English texts are written in the code: `__('Add account')`. The other languages are in `lang/<code>.json`, with the English text as the key. If you add or change a text, update all of these files; a test lists what is missing.
 
-To add a language, for example German:
+The owner of a site can change every text and add languages in the panel. Those changes are in the database and go over the files, so they are not part of the project.
 
-1. Copy `lang/tr.json` to `lang/de.json` and translate the values. Keep placeholders such as `:name`, and the `{0}`, `{1}` and `|` parts in texts with a number.
-2. Copy `lang/tr/validation.php` to `lang/de/validation.php` and translate it.
-3. Add `'de' => 'Deutsch'` to `locales` in `config/guard.php`.
+To add a language to the project, for example Dutch:
+
+1. Copy `lang/tr.json` to `lang/nl.json` and translate the values, or translate it in the panel and download the file. The downloaded file also has the `validation.*` texts; these belong in step 2. Keep placeholders such as `:name`, and the `{0}`, `{1}` and `|` parts in texts with a number.
+2. Copy `lang/tr/validation.php` to `lang/nl/validation.php` and translate it.
+3. Add `'nl' => 'Nederlands'` to `locales` in `config/guard.php`.
 4. Run `php artisan test --filter=LanguageTest`.

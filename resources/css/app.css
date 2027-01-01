@@ -6,7 +6,7 @@
 @source '../js';
 
 @theme {
-    --font-sans: 'Archivo Variable', 'Segoe UI', sans-serif;
+    --font-sans: 'Archivo Variable', 'Segoe UI', system-ui, sans-serif;
     --font-mono: 'Martian Mono Variable', Consolas, monospace;
 
     --color-ground: #0f1719;
@@ -104,6 +104,11 @@
         font-size: clamp(40px, 6.6vw, 84px);
         line-height: 1;
         letter-spacing: -0.035em;
+    }
+
+    /* Arap harfleri bitişik yazılır; harf aralığı onları koparır */
+    [dir='rtl'] :is(.display, .page-title, .hero-title) {
+        letter-spacing: 0;
     }
 
     .link {
@@ -291,7 +296,7 @@
             content: '';
             position: absolute;
             top: 3px;
-            left: 3px;
+            inset-inline-start: 3px;
             width: 22px;
             height: 22px;
             border-radius: 50%;
@@ -310,6 +315,11 @@
             transform: translateX(22px);
             background: var(--color-ink);
         }
+
+        [dir='rtl'] &:checked::after,
+        [dir='rtl'] &[aria-checked='true']::after {
+            transform: translateX(-22px);
+        }
     }
 
     /* Parçalar */
@@ -325,7 +335,8 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 4px 10px 4px 8px;
+        padding-block: 4px;
+        padding-inline: 8px 10px;
         border-radius: 5px;
         font-size: 13px;
         font-weight: 650;
@@ -409,8 +420,14 @@
             flex: 0 1 250px;
             padding: 28px;
             border-top: 0;
-            border-left: 1px solid var(--color-line);
+            border-inline-start: 1px solid var(--color-line);
         }
+    }
+
+    /* Anahtar ve kodlar her dilde soldan sağa yazılır */
+    .key-input,
+    .code-boxes {
+        direction: ltr;
     }
 
     .key-input {
@@ -478,11 +495,10 @@
         width: 100%;
         font-size: 15px;
         line-height: 1.4;
-        text-align: left;
-
         th,
         td {
             padding: 13px 16px;
+            text-align: start;
             vertical-align: middle;
             font-weight: 450;
         }
@@ -505,7 +521,7 @@
         }
 
         .end {
-            text-align: right;
+            text-align: end;
         }
 
         @media (width < 48rem) {
@@ -538,7 +554,7 @@
             }
 
             .end {
-                margin-left: auto;
+                margin-inline-start: auto;
             }
         }
     }
@@ -618,7 +634,7 @@
         }
 
         ul {
-            padding-left: 22px;
+            padding-inline-start: 22px;
             list-style: disc;
         }
 

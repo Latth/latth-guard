@@ -9,6 +9,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DealerApplicationController;
 use App\Http\Controllers\GuardController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\LicenseKeyController;
 use App\Http\Controllers\MailboxController;
 use App\Http\Controllers\MicrosoftMailboxController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\StoreReviewController;
 use App\Http\Controllers\StoreSettingsController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\SuperAdminDealerController;
+use App\Services\LanguageService;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 
@@ -143,6 +145,17 @@ Route::middleware(['admin.auth', 'superadmin.auth'])->prefix('superadmin')->grou
     Route::put('/platforms/{platform}/toggle', [SuperAdminController::class, 'togglePlatform'])->name('superadmin.platforms.toggle');
     Route::delete('/platforms/{platform}', [SuperAdminController::class, 'deletePlatform'])->name('superadmin.platforms.delete');
 
+    Route::get('/languages', [LanguageController::class, 'index'])->name('superadmin.languages');
+    Route::post('/languages', [LanguageController::class, 'store'])->name('superadmin.languages.store');
+    Route::get('/languages/{locale}', [LanguageController::class, 'edit'])->name('superadmin.languages.edit');
+    Route::put('/languages/{locale}', [LanguageController::class, 'update'])->name('superadmin.languages.update');
+    Route::delete('/languages/{locale}', [LanguageController::class, 'destroy'])->name('superadmin.languages.delete');
+    Route::put('/languages/{locale}/name', [LanguageController::class, 'rename'])->name('superadmin.languages.rename');
+    Route::put('/languages/{locale}/toggle', [LanguageController::class, 'toggle'])->name('superadmin.languages.toggle');
+    Route::put('/languages/{locale}/default', [LanguageController::class, 'makeDefault'])->name('superadmin.languages.default');
+    Route::get('/languages/{locale}/file', [LanguageController::class, 'download'])->name('superadmin.languages.download');
+    Route::post('/languages/{locale}/file', [LanguageController::class, 'upload'])->name('superadmin.languages.upload');
+
     // Bayi yönetimi: yalnızca kendi bayisi, başvurusu ve hesabı
     Route::post('/ref-code/generate', [SuperAdminDealerController::class, 'generateRefCode'])->name('superadmin.dealer.generate-ref');
     Route::get('/dealers', [SuperAdminDealerController::class, 'index'])->name('superadmin.dealers');
@@ -163,8 +176,8 @@ Route::middleware(['admin.auth', 'superadmin.auth'])->prefix('superadmin')->grou
     });
 });
 
-Route::get('/lang/{locale}', function ($locale) {
-    if (array_key_exists($locale, config('guard.locales'))) {
+Route::get('/lang/{locale}', function (LanguageService $languages, string $locale) {
+    if ($languages->active()->has($locale)) {
         Session::put('locale', $locale);
     }
 

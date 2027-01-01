@@ -41,6 +41,7 @@ The app does NOT use the default `User` model for auth. The auth provider is `St
 - **Platform** — Platforms a store can add accounts for (Steam, etc.), with an `active` flag.
 - **DealerApplication**, **StoreAccountAccess** — Dealer sign-up requests, and which parent-store accounts a dealer may sell (`enabled`, `max_keys`).
 - **Notification** — System-wide notices (soft deleted). `public` controls customer visibility, `status` gates display.
+- **Language** — A language changed or added in the panel. `texts` holds only the changed texts; a shipped language has no record until something is changed. Use `LanguageService`, never this model directly.
 - **StoreEvent**, **PredefinedEvent**, **StorePredefinedEvent**, **StoreReview** — Store landing and customer page content.
 - **AccountReport** — Customer-submitted problem reports. Has `problem` (see `PROBLEMS`), `urgency` (1 low, 2 normal, 3 high), `description`, `contact`, `purchase_source`, `status` (1 new, 2 in progress, 3 resolved).
 
@@ -57,6 +58,7 @@ Business rules live here; the panel, the customer pages and the API all call the
 - **SteamGuardService** — Reads the login code from the account's mailbox over IMAP, or through MicrosoftMailService
 - **MicrosoftMailService** — Outlook/Hotmail: device code sign-in (`MicrosoftMailboxController`), token refresh, reading mails with Microsoft Graph. Needs `GUARD_MICROSOFT_CLIENT_ID`. A mail without headers is skipped, because the header tells recovery mails apart. It works on a `Mailbox`: `token` empty but `address` set = connection lost
 - **RewardService** — "Buy X, get 1 free" campaign progress and claims
+- **LanguageService** — The languages (`all()`, `active()`), the default, and the texts: `source()` is every text with its English, `shipped()` comes from `lang/`, `changes()` from the panel, `translations()` is both together
 
 A broken rule throws `App\Exceptions\KeyException`. `bootstrap/app.php` turns it into JSON for the API or `back()->with('error')` for web pages, so controllers do not catch it. Show messages with `@include('includes.flash')`.
 
@@ -72,6 +74,7 @@ Ownership is checked on the route, not in the controller: `->can('manage', 'acco
 - **AccountController**, **MailboxController**, **LicenseKeyController**, **AccountReportController**, **StoreEventController**, **StoreReviewController**, **ApiKeyController** — one panel section each
 - **GuardController** — Customer code requests, Steam store search proxy
 - **APIController** — External API. `AuthenticateApiKey` checks `Authorization: Bearer`, the key status and `allowed_domain`, then stores the key in `$request->attributes->get('apiKey')`. See `docs/api.md`
+- **LanguageController** — Languages and their texts: editing, adding, the default, language file download and upload
 - **SuperAdminController** — Global store management (toggle `global_access`, delete), notifications, platforms. **SuperAdminDealerController** — dealers, their limits and account access
 
 ### Guard Code Flow
@@ -89,7 +92,7 @@ Ownership is checked on the route, not in the controller: `->can('manage', 'acco
 - `superadmin.auth` → `SuperAdminAuthenticate` — stacked on top of `admin.auth` for super admin routes under `/superadmin` prefix
 - `SecurityHeaders` — global: content security policy (own scripts only, no inline script), no framing, and `no-store` on pages that can show an account. A new external script or font needs a change there.
 - `RejectArrayInput` — web routes answer 400 when a field is a list. A form that really sends a list must be exempted.
-- `SetLocale` — reads the locale from the session; the list is `config('guard.locales')`
+- `SetLocale` — the visitor's language: the one in the session if it is still on, then the default chosen in the panel, then `APP_LOCALE`
 - `DetectStoreDomain` — global, runs before routing: a store's own domain or subdomain opens that store's pages
 
 ### Utils
@@ -97,6 +100,7 @@ Ownership is checked on the route, not in the controller: `->can('manage', 'acco
 - **TotpService** (`app/Utils/TotpService.php`) — Generates TOTP codes, handles `otpauth://` URL parsing
 - **SqliteConnection** (`app/Utils/SqliteConnection.php`) — Makes concurrent SQLite transactions wait for each other instead of failing
 - **MailServer** (`app/Utils/MailServer.php`) — Finds the IMAP server of an email address: `GUARD_IMAP_HOSTS`, known providers, MX record, then `mail.<domain>`. Null means no password access: `isMicrosoft()` mailboxes go through MicrosoftMailService, Proton is unsupported
+- **LanguageLoader** (`app/Utils/LanguageLoader.php`) — Laravel's translation loader, with the panel's changes laid over `lang/`
 - **GeneratorUtils** (`app/Utils/GeneratorUtils.php`) — Cryptographically secure numeric code generation
 
 ### Frontend
@@ -110,7 +114,11 @@ Blade, Tailwind v4 and Alpine, bundled by Vite; nothing is loaded from a CDN.
 
 ### Languages
 
-The English text is the key: `__('Add account')`. There is no `lang/en.json`; `lang/tr.json` holds the Turkish. Every new text needs an entry in each `lang/*.json`, and unused entries must go: `LanguageTest` checks both. Validation messages are in `lang/{locale}/validation.php`. Numbers and dates go through `App\Utils\Format`.
+The English text is the key: `__('Add account')`. There is no `lang/en.json`; `lang/tr.json` is the list of all texts. `config('guard.locales')` lists the shipped languages. Every new text needs an entry in each `lang/*.json`, and unused entries must go: `LanguageTest` checks both. Validation messages are in `lang/{locale}/validation.php`. Numbers and dates go through `App\Utils\Format`.
+
+The super admin edits texts and adds languages under `/superadmin/languages` (`LanguageController`). The changes are stored in the `languages` table and never written to `lang/`, so an update does not conflict with them.
+
+Arabic runs right to left: `<html dir>` is set in `layouts/base`. Use the logical classes (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`), not `ml-`, `left-` or `text-left`.
 
 ### Routing
 

@@ -20,11 +20,12 @@
             ['superadmin.dealers', 'users', __('Dealers'), ['superadmin.dealers*']],
             ['superadmin.notifications', 'bell', __('Notices'), ['superadmin.notifications']],
             ['superadmin.platforms', 'layers', __('Platforms'), ['superadmin.platforms']],
+            ['superadmin.languages', 'globe', __('Languages'), ['superadmin.languages*']],
         ];
     @endphp
 
     <div class="lg:flex">
-        <aside class="border-b border-line bg-surface px-3.5 py-2.5 lg:sticky lg:top-0 lg:flex lg:h-svh lg:w-[232px] lg:shrink-0 lg:flex-col lg:gap-4 lg:overflow-y-auto lg:[scrollbar-width:thin] lg:border-r lg:border-b-0 lg:py-4">
+        <aside class="border-b border-line bg-surface px-3.5 py-2.5 lg:sticky lg:top-0 lg:flex lg:h-svh lg:w-[232px] lg:shrink-0 lg:flex-col lg:gap-4 lg:overflow-y-auto lg:[scrollbar-width:thin] lg:border-e lg:border-b-0 lg:py-4">
             <div class="flex items-center justify-between px-1.5">
                 <x-brand :href="route('store.dashboard')" />
                 <button type="button" data-menu-toggle aria-controls="side-menu" aria-expanded="false" class="btn min-h-11 lg:hidden">{{ __('Menu') }}</button>
@@ -36,7 +37,7 @@
                         <a href="{{ route($route) }}" class="nav-link" @if(request()->routeIs(...$patterns)) aria-current="page" @endif>
                             <x-icon :name="$icon" />{{ $text }}
                             @if($route === 'store.accounts.reports' && $openReports > 0)
-                                <span class="ml-auto min-w-[22px] rounded-[5px] bg-[#42292a] px-1.5 py-0.5 text-center text-[12.5px] font-bold text-coral">{{ $openReports }}</span>
+                                <span class="ms-auto min-w-[22px] rounded-[5px] bg-[#42292a] px-1.5 py-0.5 text-center text-[12.5px] font-bold text-coral">{{ $openReports }}</span>
                             @endif
                         </a>
                     @endforeach
@@ -56,7 +57,7 @@
                             <form method="POST" action="{{ route('store.logout') }}">@csrf<button type="submit" class="link text-[13.5px]">{{ __('Log out') }}</button></form>
                         </span>
                     </div>
-                    <x-lang-switch />
+                    <x-lang-switch up />
                 </div>
             </div>
         </aside>
