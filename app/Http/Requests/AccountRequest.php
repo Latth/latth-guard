@@ -3,33 +3,41 @@
 namespace App\Http\Requests;
 
 use App\Models\Platform;
-use App\Services\MicrosoftMailService;
-use App\Utils\MailServer;
+use App\Rules\ReadableMailbox;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class AccountRequest extends FormRequest
 {
-    public function rules(MailServer $mailServer, MicrosoftMailService $microsoft): array
+    public function rules(): array
     {
+        $codeByEmail = $this->input('otp_type') === 'email';
+        $newMailbox = $this->input('mailbox_id') === 'new';
+
         return [
             'title' => 'required|string|max:255',
             'username' => 'required|string|max:255',
             'steam_password' => 'nullable|string|max:255',
             'otp_type' => 'required|in:email,totp,none',
-            'email' => ['bail', 'nullable', 'email', 'max:255', function (string $attribute, string $value, Closure $fail) use ($mailServer, $microsoft) {
-                if ($this->input('otp_type') !== 'email' || $mailServer->for($value) !== null) {
+            // Kayıtlı bir kutu ya da "new": o zaman kutu email ve password alanlarıyla kaydedilir
+            'mailbox_id' => [Rule::requiredIf($codeByEmail), 'nullable', function (string $attribute, mixed $value, Closure $fail) use ($codeByEmail) {
+                if ($value === 'new') {
                     return;
                 }
 
-                if (! $mailServer->isMicrosoft($value)) {
-                    $fail(__('Codes cannot be read from Proton mailboxes, because they do not accept a password. Use another email or choose another login code.'));
-                } elseif (! $microsoft->enabled()) {
-                    $fail(__('Outlook and Hotmail are not turned on for this site. The owner of the site turns them on with GUARD_MICROSOFT_CLIENT_ID.'));
+                $email = ctype_digit((string) $value) ? $this->user()->mailboxes()->whereKey($value)->value('email') : null;
+
+                if ($email === null) {
+                    $fail(__('Choose a mailbox from the list.'));
+                } elseif ($codeByEmail) {
+                    (new ReadableMailbox)->validate($attribute, $email, $fail);
                 }
             }],
-            'password' => 'nullable|string|max:255',
+            'email' => $newMailbox ? ['bail', 'required', 'email', 'max:255', ...($codeByEmail ? [new ReadableMailbox] : [])] : 'exclude',
+            'password' => $newMailbox
+                ? [Rule::requiredIf(fn () => $codeByEmail && ReadableMailbox::needsPassword($this->input('email'))), 'nullable', 'string', 'max:255']
+                : 'exclude',
             'has_rockstar' => 'boolean',
             'rockstar_secret' => 'nullable|required_if:otp_type,totp|string|max:1000',
             // Kapatılmış bir platformdaki hesap da düzenlenebilmeli
@@ -40,6 +48,26 @@ class AccountRequest extends FormRequest
             'show_for_all' => 'boolean',
             'min_tier' => 'nullable|in:bronze,silver,gold',
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['mailbox_id.required' => __('Choose the mailbox the code arrives in, or another login code.')];
+    }
+
+    /** Hesabın alanları. Yeni posta kutusu kaydedilir; aynı adres zaten kayıtlıysa o kutu kullanılır. */
+    public function accountData(): array
+    {
+        $data = $this->safe()->except(['email', 'password']);
+
+        if (($data['mailbox_id'] ?? null) === 'new') {
+            $mailbox = $this->user()->mailboxes()->firstOrNew(['email' => strtolower(trim($this->validated('email')))]);
+            $mailbox->password = $this->validated('password') ?? $mailbox->password;
+            $mailbox->save();
+            $data['mailbox_id'] = $mailbox->id;
+        }
+
+        return $data;
     }
 
     /** İşaretlenmemiş kutu formda hiç gelmez; kapalı sayılır. Gizli anahtar varsa 2FA da açıktır. */

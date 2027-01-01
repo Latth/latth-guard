@@ -46,6 +46,9 @@ test('mails that could hand over the account are never used', function (array $m
     'password change, html only' => [['html' => '<p>gamer1</p><p>AAA11</p><a href="https://x.test/changepassword">Go</a>']],
     'phone removal' => [['text' => "gamer1\nAAA11\nRemovePhone"]],
     'another account' => [['text' => "someoneelse\nAAA11"]],
+    'an account with a longer name' => [['text' => "gamer10\nAAA11"]],
+    'an account with a longer start' => [['text' => "my_gamer1\nAAA11"]],
+    'the name in the address of the mailbox' => [['text' => "other\nAAA11\nSent to gamer1@gmail.com and gamer1+x@gmail.com, x.gamer1@gmail.com"]],
     'older than 15 minutes' => [['text' => "gamer1\nAAA11", 'date' => now()->subMinutes(16)]],
 ]);
 
@@ -78,4 +81,13 @@ test('no code in the mailbox does not start the wait time', function () {
 
     $this->withHeaders(apiHeaders($store))->postJson('/api/get-guard-code', ['use_key' => $key->use_key])->assertNotFound();
     expect($key->slots()->sole()->secondsUntilGuardCode())->toBe(0);
+});
+
+test('accounts that share a mailbox get their own code', function () {
+    $store = makeStore();
+    $accounts = collect(['nova1', 'nova10', 'nova@old.test'])->map(fn ($name) => makeAccount($store, ['username' => $name, 'email' => 'codes@nova.test']));
+    fakeMailbox([['text' => "Hello nova@old.test,\n\nCCC33\n"], ['text' => "Hello NOVA1,\n\nAAA11\n"], ['text' => "Hello nova10,\n\nBBB22\n"]]);
+
+    expect($store->mailboxes()->count())->toBe(1)
+        ->and($accounts->map(fn ($account) => app(SteamGuardService::class)->latestCode($account))->all())->toBe(['AAA11', 'BBB22', 'CCC33']);
 });

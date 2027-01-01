@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\KeyException;
 use App\Models\Account;
+use App\Models\Mailbox;
 use App\Utils\MailServer;
 use Illuminate\Support\Carbon;
 use Throwable;
@@ -25,9 +26,10 @@ class SteamGuardService
     /** @throws KeyException Kod yoksa veya posta kutusuna ulaşılamıyorsa */
     public function latestCode(Account $account): string
     {
-        $isMicrosoft = $account->email && $this->mailServer->isMicrosoft($account->email);
+        $mailbox = $account->mailbox;
+        $isMicrosoft = $mailbox && $this->mailServer->isMicrosoft($mailbox->email);
 
-        if (! $account->email || (! $account->password && ! $isMicrosoft)) {
+        if (! $mailbox || (! $mailbox->password && ! $isMicrosoft)) {
             throw new KeyException('Account or email information not found.', 404);
         }
 
@@ -35,7 +37,7 @@ class SteamGuardService
         $since = now()->subMinutes($window);
 
         try {
-            $mails = $isMicrosoft ? $this->microsoft->mails($account, self::SENDER, $since) : $this->imapMails($account, $since);
+            $mails = $isMicrosoft ? $this->microsoft->mails($mailbox, self::SENDER, $since) : $this->imapMails($mailbox, $account->username, $since);
 
             foreach ($mails as ['type' => $type, 'text' => $text, 'html' => $html]) {
                 // Yalnızca HTML gönderilmişse yasaklı bağlantılar ham halde aranır
@@ -67,9 +69,9 @@ class SteamGuardService
      *
      * @return iterable<array{type: string, text: string, html: string}>
      */
-    private function imapMails(Account $account, Carbon $since): iterable
+    private function imapMails(Mailbox $mailbox, string $username, Carbon $since): iterable
     {
-        $host = $this->mailServer->for($account->email)
+        $host = $this->mailServer->for($mailbox->email)
             ?? throw new KeyException('Codes cannot be read from the mailbox of this account. Contact your seller.');
 
         $client = null;
@@ -80,8 +82,8 @@ class SteamGuardService
                 'port' => 993,
                 'encryption' => 'ssl',
                 'validate_cert' => config('guard.mailbox.validate_cert'),
-                'username' => $account->email,
-                'password' => $account->password,
+                'username' => $mailbox->email,
+                'password' => $mailbox->password,
                 'protocol' => 'imap',
                 'options' => ['timeout' => config('guard.mailbox.timeout')],
             ]);
@@ -91,7 +93,7 @@ class SteamGuardService
             $messages = $client->getFolder('INBOX')->query()
                 ->from(self::SENDER)
                 ->since($since)
-                ->text($account->username)
+                ->text($username)
                 ->get();
 
             foreach ($messages->reverse() as $message) {
@@ -118,7 +120,7 @@ class SteamGuardService
     /** Postadaki giriş kodu; posta bu hesaba ait bir giriş postası değilse null. */
     public function extractCode(string $body, string $username, string $messageType = ''): ?string
     {
-        if (stripos($messageType, 'AccountRecovery') !== false || stripos($body, $username) === false || $this->isForbidden($body)) {
+        if (stripos($messageType, 'AccountRecovery') !== false || ! $this->mentions($body, $username) || $this->isForbidden($body)) {
             return null;
         }
 
@@ -134,6 +136,17 @@ class SteamGuardService
         }
 
         return null;
+    }
+
+    /**
+     * Posta bu hesap için mi? Aynı kutuyu kullanan hesaplar karışmasın diye ad bütün olarak aranır: "nova10"
+     * ya da postada yazan "nova1@..." adresi "nova1" sayılmaz. Eski Steam adları e-posta olabilir.
+     */
+    private function mentions(string $body, string $username): bool
+    {
+        $body = str_contains($username, '@') ? $body : preg_replace('/[\w.+-]+@[\w.-]+/', ' ', $body);
+
+        return preg_match('/(?<!\w)'.preg_quote($username, '/').'(?!\w)/i', $body) === 1;
     }
 
     private function isForbidden(string $body): bool

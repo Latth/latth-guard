@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\KeyException;
-use App\Models\Account;
+use App\Models\Mailbox;
 use App\Models\Store;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
@@ -50,8 +50,8 @@ class MicrosoftMailService
         ];
     }
 
-    /** Kod onaylandıysa kutuyu hesaba bağlar. Sonuç: pending, connected, declined veya expired. */
-    public function connect(Account $account, string $deviceCode): string
+    /** Kod onaylandıysa kutuyu bağlar. Sonuç: pending, connected, declined veya expired. */
+    public function connect(Mailbox $mailbox, string $deviceCode): string
     {
         $response = $this->login('token', [
             'grant_type' => 'urn:ietf:params:oauth:grant-type:device_code',
@@ -70,10 +70,10 @@ class MicrosoftMailService
         $me = Http::withToken($response->json('access_token'))->timeout(10)
             ->get(self::GRAPH, ['$select' => 'mail,userPrincipalName'])->throw();
 
-        $account->forceFill([
-            'mailbox_address' => $me->json('mail') ?: $me->json('userPrincipalName'),
-            'mailbox_token' => $response->json('refresh_token') ?? throw new RuntimeException('Microsoft did not send a refresh token.'),
-            'mailbox_token_at' => now(),
+        $mailbox->forceFill([
+            'address' => $me->json('mail') ?: $me->json('userPrincipalName'),
+            'token' => $response->json('refresh_token') ?? throw new RuntimeException('Microsoft did not send a refresh token.'),
+            'token_at' => now(),
         ])->save();
 
         return 'connected';
@@ -84,9 +84,9 @@ class MicrosoftMailService
      *
      * @return iterable<array{type: string, text: string, html: string}>
      */
-    public function mails(Account $account, string $sender, Carbon $since): iterable
+    public function mails(Mailbox $mailbox, string $sender, Carbon $since): iterable
     {
-        $graph = Http::withToken($this->accessToken($account))->timeout(10);
+        $graph = Http::withToken($this->accessToken($mailbox))->timeout(10);
 
         // Graph, sıralanan alanın filtrede de ilk sırada olmasını ister
         $ids = $graph->get(self::GRAPH.'/mailFolders/inbox/messages', [
@@ -120,14 +120,14 @@ class MicrosoftMailService
             return;
         }
 
-        $store->accounts()->whereNotNull('mailbox_token')->where('mailbox_token_at', '<', now()->subDays(30))
-            ->orderBy('mailbox_token_at')->limit(5)->get()
-            ->each(fn (Account $account) => rescue(fn () => $this->accessToken($account)));
+        $store->mailboxes()->whereNotNull('token')->where('token_at', '<', now()->subDays(30))
+            ->orderBy('token_at')->limit(5)->get()
+            ->each(fn (Mailbox $mailbox) => rescue(fn () => $this->accessToken($mailbox)));
     }
 
-    private function accessToken(Account $account): string
+    private function accessToken(Mailbox $mailbox): string
     {
-        $token = $account->mailbox_token;
+        $token = $mailbox->token;
 
         if (! $this->enabled() || ! $token) {
             throw $this->notConnected();
@@ -137,8 +137,8 @@ class MicrosoftMailService
 
         if ($response->json('error') === 'invalid_grant') {
             // İzin geri alınmış ya da süresi dolmuş; mağaza bu arada yeniden bağlamadıysa kopmuş sayılır
-            if ($account->fresh()?->mailbox_token === $token) {
-                $account->forceFill(['mailbox_token' => null])->save();
+            if ($mailbox->fresh()?->token === $token) {
+                $mailbox->forceFill(['token' => null])->save();
             }
 
             throw $this->notConnected();
@@ -149,7 +149,7 @@ class MicrosoftMailService
         }
 
         // Her kullanımda yenisi gelir, 90 gün baştan başlar
-        $account->forceFill(['mailbox_token' => $response->json('refresh_token') ?? $token, 'mailbox_token_at' => now()])->save();
+        $mailbox->forceFill(['token' => $response->json('refresh_token') ?? $token, 'token_at' => now()])->save();
 
         return (string) $response->json('access_token');
     }

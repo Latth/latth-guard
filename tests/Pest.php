@@ -30,13 +30,17 @@ function makeAccount(Store $store, array $attributes = []): Account
     static $n = 0;
     $n++;
 
+    // 'email' ve 'password' verilirse o posta kutusu kullanılır; email null ise kutusuz
+    $email = array_key_exists('email', $attributes) ? $attributes['email'] : "mailbox{$n}@example.test";
+    $password = array_key_exists('password', $attributes) ? $attributes['password'] : 'mail-pass-'.$n;
+    unset($attributes['email'], $attributes['password']);
+
     return Account::create([
         'store_id' => $store->id,
+        'mailbox_id' => $email ? $store->mailboxes()->firstOrCreate(['email' => $email], ['password' => $password])->id : null,
         'title' => 'Game '.$n,
         'username' => 'steamuser'.$n,
         'steam_password' => 'steam-pass-'.$n,
-        'email' => "mailbox{$n}@example.test",
-        'password' => 'mail-pass-'.$n,
         'otp_type' => 'email',
         'has_rockstar' => 1,
         'rockstar_secret' => 'JBSWY3DPEHPK3PXP',

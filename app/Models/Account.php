@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Utils\MailServer;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,8 +16,7 @@ class Account extends Model
         'username',
         'steam_password',
         'otp_type',
-        'email',
-        'password',
+        'mailbox_id',
         'has_rockstar',
         'rockstar_secret',
         'platform_name',
@@ -31,39 +29,23 @@ class Account extends Model
 
     protected $hidden = [
         'steam_password',
-        'password',
         'rockstar_secret',
-        'mailbox_token',
-        'mailbox_token_at',
-        'mailbox_address',
+        'mailbox_id',
+        'mailbox',
     ];
 
     protected $casts = [
         'steam_password' => 'encrypted',
-        'password' => 'encrypted',
         'rockstar_secret' => 'encrypted',
-        'mailbox_token' => 'encrypted',
-        'mailbox_token_at' => 'datetime',
         'has_rockstar' => 'integer', // API 0/1 döner
         'show_for_all' => 'integer',
         'editable' => 'boolean',
     ];
 
-    protected static function booted(): void
+    /** Giriş kodunun geldiği posta kutusu. */
+    public function mailbox(): BelongsTo
     {
-        // Microsoft bağlantısı tek bir kutuya aittir; e-posta değişirse yeniden bağlanmalı
-        static::updating(function (Account $account) {
-            if ($account->isDirty('email')) {
-                $account->forceFill(['mailbox_token' => null, 'mailbox_token_at' => null, 'mailbox_address' => null]);
-            }
-        });
-    }
-
-    /** Kod e-postadan okunacak ama Microsoft kutusu henüz bağlanmamış ya da bağlantısı kopmuş. */
-    public function needsMicrosoft(): bool
-    {
-        return $this->otp_type === 'email' && ! $this->mailbox_token
-            && ($this->mailbox_address || MailServer::isMicrosoftAddress((string) $this->email));
+        return $this->belongsTo(Mailbox::class);
     }
 
     public function store(): BelongsTo
@@ -86,13 +68,10 @@ class Account extends Model
             ->values();
     }
 
-    /** Anahtar sahibine gösterilecek hali: e-posta bilgileri olmadan. */
+    /** Anahtar sahibine gösterilecek hali: posta kutusu olmadan. */
     public function sensitiveHiddenAccount(): static
     {
-        $this->email = null;
-        $this->password = null;
-        $this->mailbox_token = null;
-        $this->mailbox_address = null;
+        $this->mailbox_id = null;
         $this->created_at = null;
         $this->updated_at = null;
 
@@ -104,11 +83,8 @@ class Account extends Model
     {
         $this->username = null;
         $this->steam_password = null;
-        $this->email = null;
-        $this->password = null;
         $this->rockstar_secret = null;
-        $this->mailbox_token = null;
-        $this->mailbox_address = null;
+        $this->mailbox_id = null;
         $this->created_at = null;
         $this->updated_at = null;
         $this->notes = null;

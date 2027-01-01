@@ -10,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DealerApplicationController;
 use App\Http\Controllers\GuardController;
 use App\Http\Controllers\LicenseKeyController;
+use App\Http\Controllers\MailboxController;
 use App\Http\Controllers\MicrosoftMailboxController;
 use App\Http\Controllers\StoreEventController;
 use App\Http\Controllers\StoreLoginController;
@@ -82,8 +83,13 @@ Route::middleware(['admin.auth'])->group(function () {
     Route::put('/store/accounts/update/{account}', [AccountController::class, 'update'])->can('manage', 'account')->name('store.update-account');
     Route::delete('/store/accounts/delete/{account}', [AccountController::class, 'destroy'])->can('manage', 'account')->name('store.delete-account');
 
-    Route::post('/store/accounts/{account}/microsoft', [MicrosoftMailboxController::class, 'start'])->can('manage', 'account')->middleware('throttle:10,1,store.microsoft')->name('store.microsoft.start');
-    Route::post('/store/accounts/{account}/microsoft/check', [MicrosoftMailboxController::class, 'check'])->can('manage', 'account')->middleware('throttle:60,1,store.microsoft-check')->name('store.microsoft.check');
+    Route::get('/store/mailboxes', [MailboxController::class, 'index'])->name('store.mailboxes');
+    Route::post('/store/mailboxes', [MailboxController::class, 'store'])->name('store.mailboxes.store');
+    Route::get('/store/mailboxes/{mailbox}/edit', [MailboxController::class, 'edit'])->can('manage', 'mailbox')->name('store.mailboxes.edit');
+    Route::put('/store/mailboxes/{mailbox}', [MailboxController::class, 'update'])->can('manage', 'mailbox')->name('store.mailboxes.update');
+    Route::delete('/store/mailboxes/{mailbox}', [MailboxController::class, 'destroy'])->can('manage', 'mailbox')->name('store.mailboxes.delete');
+    Route::post('/store/mailboxes/{mailbox}/microsoft', [MicrosoftMailboxController::class, 'start'])->can('manage', 'mailbox')->middleware('throttle:10,1,store.microsoft')->name('store.microsoft.start');
+    Route::post('/store/mailboxes/{mailbox}/microsoft/check', [MicrosoftMailboxController::class, 'check'])->can('manage', 'mailbox')->middleware('throttle:60,1,store.microsoft-check')->name('store.microsoft.check');
 
     Route::get('/store/accounts/reports', [AccountReportController::class, 'index'])->name('store.accounts.reports');
     Route::post('/store/update-report-status/{report}/{status}', [AccountReportController::class, 'updateStatus'])

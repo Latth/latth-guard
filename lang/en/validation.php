@@ -15,6 +15,7 @@ return [
         'custom_cover_url' => 'custom cover address',
         'custom_domain' => 'custom domain',
         'duration_days' => 'duration',
+        'mailbox_id' => 'mailbox',
         'max_accounts' => 'number of games',
         'max_generate' => 'key quota',
         'max_keys' => 'key limit',

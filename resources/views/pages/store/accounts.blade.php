@@ -7,6 +7,7 @@
     @if($accounts->total() > 0)
         <a href="{{ route('store.download-accounts-json') }}" class="btn btn-secondary" title="{{ __('The file contains passwords.') }}"><x-icon name="down" />{{ __('Download JSON') }}</a>
     @endif
+    <a href="{{ route('store.mailboxes') }}" class="btn btn-secondary"><x-icon name="mail" />{{ __('Mailboxes') }}</a>
     <a href="{{ route('store.add-account') }}" class="btn btn-primary"><x-icon name="plus" />{{ __('Add account') }}</a>
 @endsection
 
@@ -37,8 +38,14 @@
                                 @foreach($methods as [$icon, $text])
                                     <span class="flex items-center gap-2"><x-icon :name="$icon" size="16" class="text-muted" />{{ $text }}</span>
                                 @endforeach
-                                @if($account->needsMicrosoft())
-                                    <a href="{{ route('store.accounts.edit', $account) }}#mailbox" class="mt-1.5 inline-block"><x-chip tone="red" icon="mail">{{ __('Connect the mailbox') }}</x-chip></a>
+                                @if($account->otp_type === 'email')
+                                    @if(! $account->mailbox)
+                                        <a href="{{ route('store.accounts.edit', $account) }}" class="mt-1.5 inline-block"><x-chip tone="red" icon="mail">{{ __('Choose a mailbox') }}</x-chip></a>
+                                    @elseif($account->mailbox->needsMicrosoft())
+                                        <a href="{{ route('store.mailboxes.edit', $account->mailbox) }}#mailbox" class="mt-1.5 inline-block"><x-chip tone="red" icon="mail">{{ __('Connect the mailbox') }}</x-chip></a>
+                                    @else
+                                        <span class="block text-[13.5px] text-muted [overflow-wrap:anywhere]">{{ $account->mailbox->email }}</span>
+                                    @endif
                                 @endif
                             </td>
                             <td>

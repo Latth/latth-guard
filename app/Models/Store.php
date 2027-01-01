@@ -75,6 +75,11 @@ class Store extends Authenticatable
         return $this->hasMany(Account::class);
     }
 
+    public function mailboxes(): HasMany
+    {
+        return $this->hasMany(Mailbox::class);
+    }
+
     public function licenseKeys(): HasMany
     {
         return $this->hasMany(LicenseKey::class);

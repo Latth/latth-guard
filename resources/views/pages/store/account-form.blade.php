@@ -15,6 +15,7 @@
             'title' => old('title', $account->title) ?? '',
             'appId' => old('steam_app_id', $account->steam_app_id) ?? '',
             'cover' => old('custom_cover_url', $account->custom_cover_url) ?? '',
+            'mailbox' => (string) old('mailbox_id', $account->mailbox_id ?? ($account->exists || $mailboxes ? '' : 'new')),
             'secret' => old('rockstar_secret', $account->rockstar_secret) ?? '',
         ];
         $qrMessages = ['done' => __('The key was read from the QR code.'), 'failed' => __('No QR code was found in the picture.')];
@@ -50,14 +51,19 @@
                 <div class="grid min-w-0 gap-4 sm:grid-cols-2">
                     <x-field :label="__('Username')" name="username" :value="$account->username" mono required maxlength="255" autocomplete="off" autocapitalize="none" />
                     <x-field :label="__('Platform password')" name="steam_password" type="password" :value="$account->steam_password" maxlength="255" autocomplete="new-password" />
-                    <x-field :label="__('Email')" name="email" type="email" :value="$account->email" maxlength="255" autocomplete="off" :hint="config('guard.mailbox.microsoft_client_id') ? __('Gmail, Yahoo, iCloud, Yandex and your own domain work. Outlook and Hotmail are connected after you save.') : __('Gmail, Yahoo, iCloud, Yandex, Mail.ru, GMX, Zoho and your own domain work.')" />
-                    <x-field :label="__('Email password')" name="password" type="password" :value="$account->password" maxlength="255" autocomplete="new-password" :hint="__('Most providers need an app password, not the normal one. Leave it empty for Outlook and Hotmail.')" />
                 </div>
             </section>
 
-            @if($account->exists && $connectsMicrosoft)
-                @include('includes.microsoft-mailbox')
-            @endif
+            <section class="form-section">
+                <x-heading size="text-[19px]" :sub="__('Where Steam Guard codes arrive. Save it once, then pick it for other accounts.')">{{ __('Mailbox') }}</x-heading>
+                <div class="flex min-w-0 flex-col gap-4">
+                    <x-field :label="__('Mailbox')" name="mailbox_id" x-model="mailbox" :options="['' => __('Choose a mailbox')] + $mailboxes + ['new' => __('+ Add a new mailbox')]" />
+                    <div x-show="mailbox === 'new'" x-cloak class="grid items-start gap-4 sm:grid-cols-2">@include('includes.mailbox-fields')</div>
+                    @if($mailboxes)
+                        <a href="{{ route('store.mailboxes') }}" class="link self-start text-[14.5px]">{{ __('Change a saved mailbox') }}</a>
+                    @endif
+                </div>
+            </section>
 
             <section class="form-section">
                 <x-heading size="text-[19px]" :sub="__('Where does the code come from when a customer asks for it?')">{{ __('Login code') }}</x-heading>

@@ -55,6 +55,8 @@ Use port 465 with `MAIL_SCHEME=smtps` if your provider asks for it. If a mail do
 
 For accounts with "Code sent by email", the application opens the account's mailbox over IMAP and reads the newest Steam Guard mail. IMAP must be turned on at the mail provider.
 
+A store saves a mailbox once, under **Accounts > Mailboxes** or while it adds an account, and picks it for other accounts. Many accounts can share one mailbox: a mail is used only when it names the username of the account.
+
 | Setting | Default | What it does |
 |---|---|---|
 | `GUARD_MICROSOFT_CLIENT_ID` | empty | Turns on Outlook, Hotmail and Microsoft 365 mailboxes, see [below](#outlook-and-hotmail) |
@@ -84,9 +86,9 @@ Microsoft does not accept passwords over IMAP either. The store connects each ma
 3. In the new app open **Authentication** and turn on **Allow public client flows**.
 4. Copy **Application (client) ID** from the overview page into `.env`: `GUARD_MICROSOFT_CLIENT_ID=...`. No secret is needed.
 
-After that, a store adds an account with an Outlook or Hotmail address, saves it and presses **Connect with Microsoft**. The page shows a code to enter on the page of Microsoft, signed in with the email of that game account.
+After that, a store saves an Outlook or Hotmail mailbox and presses **Connect with Microsoft**. The page shows a code to enter on the page of Microsoft, signed in with that address. One connection serves every account that uses the mailbox.
 
-The connection is stored encrypted. Microsoft ends it when it is not used for 90 days, when the password changes or when the permission is removed. Opening the dashboard renews connections that were not used for 30 days. A lost connection is marked in the account list, and the store connects it again.
+The connection is stored encrypted. Microsoft ends it when it is not used for 90 days, when the password changes or when the permission is removed. Opening the dashboard renews connections that were not used for 30 days. A lost connection is marked in the lists of accounts and mailboxes, and the store connects it again.
 
 ## Domains and proxies
 

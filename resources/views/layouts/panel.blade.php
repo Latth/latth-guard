@@ -7,7 +7,7 @@
         $menu = [
             ['store.dashboard', 'home', __('Dashboard'), ['store.dashboard']],
             ['store.codes', 'key', __('Keys'), ['store.codes*', 'store.create-codes']],
-            ['store.accounts', 'pad', __('Accounts'), ['store.accounts', 'store.accounts.edit', 'store.add-account']],
+            ['store.accounts', 'pad', __('Accounts'), ['store.accounts', 'store.accounts.edit', 'store.add-account', 'store.mailboxes*']],
             ['store.accounts.reports', 'flag', __('Reports'), ['store.accounts.reports']],
             ['store.events', 'mega', __('Events'), ['store.events']],
             ['store.reviews', 'star', __('Reviews'), ['store.reviews']],

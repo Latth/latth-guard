@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Account;
+use App\Models\Mailbox;
 use App\Services\MicrosoftMailService;
 use App\Utils\MailServer;
 use Illuminate\Http\JsonResponse;
@@ -10,14 +10,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Throwable;
 
-/** Hesap formundaki "Microsoft ile bağlan" adımı. */
+/** Posta kutusu sayfasındaki "Microsoft ile bağlan" adımı. */
 class MicrosoftMailboxController extends Controller
 {
     public function __construct(private MicrosoftMailService $microsoft) {}
 
-    public function start(Request $request, Account $account, MailServer $mailServer): JsonResponse
+    public function start(Request $request, Mailbox $mailbox, MailServer $mailServer): JsonResponse
     {
-        abort_unless($account->editable && $this->microsoft->enabled() && $mailServer->isMicrosoft((string) $account->email), 422);
+        abort_unless($this->microsoft->enabled() && $mailServer->isMicrosoft($mailbox->email), 422);
 
         try {
             $code = $this->microsoft->requestCode();
@@ -28,36 +28,36 @@ class MicrosoftMailboxController extends Controller
         }
 
         // Cihaz kodu tarayıcıya verilmez; yalnızca bu oturum onaylanan kutuyu bağlayabilir
-        $request->session()->put($this->sessionKey($account), ['code' => Crypt::encryptString($code['device_code']), 'email' => $account->email]);
+        $request->session()->put($this->sessionKey($mailbox), ['code' => Crypt::encryptString($code['device_code']), 'email' => $mailbox->email]);
 
         return response()->json(['code' => $code['user_code'], 'url' => $code['verification_uri'], 'interval' => $code['interval'], 'expires' => $code['expires_in']]);
     }
 
-    public function check(Request $request, Account $account): JsonResponse
+    public function check(Request $request, Mailbox $mailbox): JsonResponse
     {
-        $pending = $request->session()->get($this->sessionKey($account));
+        $pending = $request->session()->get($this->sessionKey($mailbox));
 
         // Bu arada e-posta değiştiyse onay eski adres içindir
-        if (! $pending || $pending['email'] !== $account->email || ! $account->editable) {
+        if (! $pending || $pending['email'] !== $mailbox->email) {
             return response()->json(['status' => 'expired']);
         }
 
         try {
-            $status = $this->microsoft->connect($account, Crypt::decryptString($pending['code']));
+            $status = $this->microsoft->connect($mailbox, Crypt::decryptString($pending['code']));
         } catch (Throwable $e) {
             report($e);
             $status = 'failed';
         }
 
         if ($status !== 'pending') {
-            $request->session()->forget($this->sessionKey($account));
+            $request->session()->forget($this->sessionKey($mailbox));
         }
 
-        return response()->json(['status' => $status, 'address' => $status === 'connected' ? $account->mailbox_address : null]);
+        return response()->json(['status' => $status, 'address' => $status === 'connected' ? $mailbox->address : null]);
     }
 
-    private function sessionKey(Account $account): string
+    private function sessionKey(Mailbox $mailbox): string
     {
-        return 'microsoft_mailbox_'.$account->id;
+        return 'microsoft_mailbox_'.$mailbox->id;
     }
 }

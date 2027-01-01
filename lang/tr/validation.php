@@ -41,6 +41,7 @@ return [
         'description' => 'Açıklama',
         'duration_days' => 'Süre',
         'email' => 'E-posta',
+        'mailbox_id' => 'Posta kutusu',
         'max_accounts' => 'Oyun sayısı',
         'max_generate' => 'Anahtar kotası',
         'max_keys' => 'Anahtar sınırı',

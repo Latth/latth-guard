@@ -137,7 +137,7 @@ test('a superadmin cannot manage another superadmin\'s dealer', function () {
 
 test('every route that receives a store record checks its owner', function () {
     $open = collect(Route::getRoutes())
-        ->filter(fn ($route) => str_starts_with($route->uri(), 'store/') && preg_match('/\{(account|key|report|event|review|apiKey)\}/', $route->uri()))
+        ->filter(fn ($route) => str_starts_with($route->uri(), 'store/') && preg_match('/\{(account|mailbox|key|report|event|review|apiKey)\}/', $route->uri()))
         ->reject(fn ($route) => collect($route->gatherMiddleware())->contains(fn ($name) => str_contains($name, 'can:manage')))
         ->map->uri();
 

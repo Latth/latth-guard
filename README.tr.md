@@ -44,6 +44,7 @@ Müşteri posta kutusunu da 2FA anahtarını da görmez. Şifre sıfırlama gibi
 
 - Oyunu Steam'de ara: adı, uygulama numarası ve kapağı kendiliğinden dolar. Kendi resmini ya da kısa videonu da kullanabilirsin.
 - Kodun nereden geleceğini seç: e-posta, 2FA, ikisi birden ya da kodsuz. 2FA anahtarı QR kodunun resminden okunabilir.
+- Posta kutusunu bir kez kaydet, onu kullanan her hesapta listeden seç. Şifre değişince tek yerde güncellersin.
 - Oyunu herkese aç ya da yalnızca kendi anahtarıyla açılsın; müşteriye not bırak.
 - Bütün hesapları JSON olarak indir. Dosyada şifreler açık yazar, güvenli bir yerde sakla.
 

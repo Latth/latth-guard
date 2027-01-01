@@ -2,6 +2,7 @@
 
 use App\Exceptions\KeyException;
 use App\Models\Account;
+use App\Models\Mailbox;
 use App\Services\SteamGuardService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -10,6 +11,7 @@ beforeEach(function () {
     config(['guard.mailbox.microsoft_client_id' => 'client-id']);
     $this->store = makeStore();
     $this->account = makeAccount($this->store, ['username' => 'gamer1', 'email' => 'gamer1@hotmail.com', 'password' => null]);
+    $this->mailbox = $this->account->mailbox;
 });
 
 /** Microsoft'un token ve posta yanıtları; postalar yeniden eskiye. */
@@ -32,7 +34,7 @@ function steamMail(string $html, ?array $headers = []): array
 
 function connected(Account $account, string $token = 'old-token'): Account
 {
-    $account->forceFill(['mailbox_token' => $token, 'mailbox_token_at' => now(), 'mailbox_address' => 'gamer1@hotmail.com'])->save();
+    $account->mailbox->forceFill(['token' => $token, 'token_at' => now(), 'address' => 'gamer1@hotmail.com'])->save();
 
     return $account;
 }
@@ -40,7 +42,7 @@ function connected(Account $account, string $token = 'old-token'): Account
 test('a store connects a mailbox with the code flow', function () {
     fakeMicrosoft();
     $this->actingAs($this->store);
-    $url = "/store/accounts/{$this->account->id}/microsoft";
+    $url = "/store/mailboxes/{$this->mailbox->id}/microsoft";
 
     $this->postJson($url.'/check')->assertJson(['status' => 'expired']);
     $start = $this->postJson($url)->assertOk()->assertJson(['code' => 'ABC123', 'url' => 'https://microsoft.com/link']);
@@ -48,19 +50,19 @@ test('a store connects a mailbox with the code flow', function () {
 
     $this->postJson($url.'/check')->assertJson(['status' => 'connected', 'address' => 'gamer1@hotmail.com']);
 
-    expect($this->account->fresh()->mailbox_token)->toBe('new-token')
-        ->and(DB::table('accounts')->value('mailbox_token'))->not->toContain('new-token');
+    expect($this->mailbox->fresh()->token)->toBe('new-token')
+        ->and(DB::table('mailboxes')->value('token'))->not->toContain('new-token');
     Http::assertSent(fn ($request) => ($request['device_code'] ?? '') === 'secret-device-code' && $request['client_id'] === 'client-id');
-    $this->get("/store/accounts/{$this->account->id}/edit")->assertOk()->assertDontSee('new-token');
+    $this->get("/store/mailboxes/{$this->mailbox->id}/edit")->assertOk()->assertDontSee('new-token');
 });
 
 test('the answers of microsoft are passed on', function (string $error, string $status) {
     fakeMicrosoft(token: ['error' => $error], status: 400);
-    $url = "/store/accounts/{$this->account->id}/microsoft";
+    $url = "/store/mailboxes/{$this->mailbox->id}/microsoft";
 
     $this->actingAs($this->store)->postJson($url)->assertOk();
     $this->postJson($url.'/check')->assertJson(['status' => $status]);
-    expect($this->account->fresh()->mailbox_token)->toBeNull();
+    expect($this->mailbox->fresh()->token)->toBeNull();
 })->with([
     ['authorization_pending', 'pending'],
     ['authorization_declined', 'declined'],
@@ -71,8 +73,8 @@ test('the answers of microsoft are passed on', function (string $error, string $
 test('another store cannot connect the mailbox', function () {
     fakeMicrosoft();
 
-    $this->actingAs(makeStore())->postJson("/store/accounts/{$this->account->id}/microsoft")->assertNotFound();
-    $this->postJson("/store/accounts/{$this->account->id}/microsoft/check")->assertNotFound();
+    $this->actingAs(makeStore())->postJson("/store/mailboxes/{$this->mailbox->id}/microsoft")->assertNotFound();
+    $this->postJson("/store/mailboxes/{$this->mailbox->id}/microsoft/check")->assertNotFound();
     Http::assertNothingSent();
 });
 
@@ -80,7 +82,7 @@ test('the newest login code is read from the mailbox', function () {
     fakeMicrosoft([steamMail('<p>someoneelse</p><p>XXX99</p>'), steamMail('<p>gamer1</p><p>BBB22</p>'), steamMail('<p>gamer1</p><p>AAA11</p>')]);
 
     expect(app(SteamGuardService::class)->latestCode(connected($this->account)))->toBe('BBB22')
-        ->and($this->account->fresh()->mailbox_token)->toBe('new-token');
+        ->and($this->mailbox->fresh()->token)->toBe('new-token');
     Http::assertSent(fn ($request) => str_contains(urldecode($request->url()), "address eq 'noreply@steampowered.com'"));
 });
 
@@ -98,33 +100,45 @@ test('a lost connection is shown to the store', function () {
     fakeMicrosoft(token: ['error' => 'invalid_grant'], status: 400);
 
     expect(fn () => app(SteamGuardService::class)->latestCode(connected($this->account)))->toThrow(KeyException::class, 'cannot be read');
-    expect($this->account->fresh()->mailbox_token)->toBeNull();
+    expect($this->mailbox->fresh()->token)->toBeNull();
     $this->actingAs($this->store)->get('/store/accounts')->assertSee('Connect the mailbox');
-    $this->get("/store/accounts/{$this->account->id}/edit")->assertSee('was lost');
+    $this->get("/store/mailboxes/{$this->mailbox->id}/edit")->assertSee('was lost');
 });
 
 test('a microsoft error does not drop the connection', function () {
     fakeMicrosoft(token: ['error' => 'temporarily_unavailable'], status: 503);
 
     expect(fn () => app(SteamGuardService::class)->latestCode(connected($this->account)))->toThrow(KeyException::class, 'Could not fetch');
-    expect($this->account->fresh()->mailbox_token)->toBe('old-token');
+    expect($this->mailbox->fresh()->token)->toBe('old-token');
 });
 
 test('a new email address needs a new connection', function () {
-    connected($this->account)->update(['email' => 'other@hotmail.com']);
-    expect($this->account->fresh()->mailbox_token)->toBeNull()->and($this->account->mailbox_address)->toBeNull();
+    connected($this->account)->mailbox->update(['email' => 'other@hotmail.com']);
+    expect($this->mailbox->fresh()->token)->toBeNull()->and($this->mailbox->fresh()->address)->toBeNull();
 });
 
-test('a saved hotmail account leads to the connection step', function () {
-    $form = ['title' => 'Game', 'username' => 'u', 'email' => 'a@hotmail.com', 'otp_type' => 'email'];
+test('a new hotmail address leads to the connection step once', function () {
+    $this->actingAs($this->store);
+    $form = ['title' => 'Game', 'username' => 'u', 'otp_type' => 'email'];
 
-    $this->actingAs($this->store)->post('/store/accounts/store-account', $form)->assertSessionHasNoErrors()->assertRedirectContains('/edit#mailbox');
+    $response = $this->post('/store/accounts/store-account', [...$form, 'mailbox_id' => 'new', 'email' => 'A@hotmail.com'])->assertSessionHasNoErrors();
+    $mailbox = Mailbox::firstWhere('email', 'a@hotmail.com');
+    $response->assertRedirect("/store/mailboxes/{$mailbox->id}/edit#mailbox");
+
+    $other = makeAccount($this->store);
+    $this->put("/store/accounts/update/{$other->id}", [...$form, 'mailbox_id' => $mailbox->id])->assertRedirect("/store/mailboxes/{$mailbox->id}/edit#mailbox");
+
+    // Bağlandıktan sonra seçilen kutu bir daha sorulmaz
+    $mailbox->forceFill(['token' => 't', 'token_at' => now()])->save();
+    $this->post('/store/accounts/store-account', [...$form, 'mailbox_id' => $mailbox->id])->assertRedirect('/store/accounts');
+
+    $this->post('/store/mailboxes', ['email' => 'b@outlook.com'])->assertSessionHasNoErrors()->assertRedirectContains('/edit#mailbox');
 });
 
 test('the dashboard keeps unused connections alive', function () {
     fakeMicrosoft();
-    connected($this->account)->forceFill(['mailbox_token_at' => now()->subDays(40)])->save();
+    connected($this->account)->mailbox->forceFill(['token_at' => now()->subDays(40)])->save();
 
     $this->actingAs($this->store)->get('/store/dashboard')->assertOk();
-    expect($this->account->fresh()->mailbox_token)->toBe('new-token');
+    expect($this->mailbox->fresh()->token)->toBe('new-token');
 });

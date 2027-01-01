@@ -71,7 +71,7 @@ test('the public catalogue leaks no account data', function () {
         ->assertOk()
         ->assertSee($account->title)
         ->assertDontSee($account->username)
-        ->assertDontSee($account->email)
+        ->assertDontSee($account->mailbox->email)
         ->assertDontSee($account->notes);
 });
 

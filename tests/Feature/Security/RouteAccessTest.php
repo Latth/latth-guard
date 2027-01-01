@@ -28,6 +28,7 @@ function victimStore(): array
 
     return [$store, [
         'account' => $account->id,
+        'mailbox' => $account->mailbox_id,
         'key' => $key->id,
         'customer' => $customer->id,
         'store' => $store->id,
@@ -95,7 +96,7 @@ test('no route gives a stranger data or control over another store', function (s
             'title' => 'hacked', 'username' => 'hacked', 'otp_type' => 'none', 'content' => 'hacked', 'name' => 'hacked',
             'account_id' => $parameters['account'], 'max_accounts' => 9, 'max_keys' => 9, 'max_generate' => 9, 'quantity' => 1,
             'tier' => 'gold', 'min_tier' => 'gold', 'action' => 'enable_all', 'custom_domain' => 'evil.example.test',
-            'code' => 'WRONG', 'use_key' => 'VICTIM-KEY', 'slot_id' => 1, 'prefix' => 'X', 'superadmin' => 1, 'store_id' => $victim->id,
+            'code' => 'WRONG', 'use_key' => 'VICTIM-KEY', 'slot_id' => 1, 'prefix' => 'X', 'superadmin' => 1, 'store_id' => $victim->id, 'mailbox_id' => $parameters['mailbox'], 'email' => 'hacked@example.test', 'password' => 'hacked',
         ];
         $response = $this->call($route->methods()[0], $url, $input, server: $this->transformHeadersToServerVars($headers));
         $tried++;
@@ -123,7 +124,7 @@ test('user input never becomes part of an sql statement', function () {
     $customer = Customer::find($parameters['customer']);
     $headers = $this->transformHeadersToServerVars(apiHeaders($store));
     $payload = "zap' AND '1'='1' -- ";
-    $fields = ['store_name', 'slug', 'contact_email', 'contact_whatsapp', 'contact_discord', 'contact_website', 'title', 'username', 'steam_password', 'email', 'password', 'password_confirmation', 'notes', 'search', 'status', 'ref', 'ref_code', 'code', 'use_key', 'account_id', 'slot_id', 'prefix', 'content', 'name', 'custom_domain', 'reviewer_name', 'review_text', 'store_name', 'admin_email', 'message', 'otp_code', 'description', 'contact', 'purchase_source', 'platform_name', 'tier'];
+    $fields = ['mailbox_id', 'store_name', 'slug', 'contact_email', 'contact_whatsapp', 'contact_discord', 'contact_website', 'title', 'username', 'steam_password', 'email', 'password', 'password_confirmation', 'notes', 'search', 'status', 'ref', 'ref_code', 'code', 'use_key', 'account_id', 'slot_id', 'prefix', 'content', 'name', 'custom_domain', 'reviewer_name', 'review_text', 'store_name', 'admin_email', 'message', 'otp_code', 'description', 'contact', 'purchase_source', 'platform_name', 'tier'];
     $valid = ['store_name' => 's', 'slug' => 'new-slug', 'title' => 't', 'username' => 'u', 'otp_type' => 'none', 'content' => 'c', 'name' => 'n', 'account_id' => $parameters['account'], 'use_key' => 'VICTIM-KEY', 'code' => 'VICTIM-KEY', 'slot_id' => 1, 'quantity' => 1, 'ref_code' => 'VICTIMREF', 'store_name' => 's', 'admin_email' => 'a@example.test', 'password' => 'secret123', 'password_confirmation' => 'secret123', 'urgency' => 1, 'description' => 'd', 'reviewer_name' => 'r', 'rating' => 5, 'review_text' => 'r', 'otp_code' => '123456'];
     $statements = [];
     DB::listen(function ($query) use (&$statements) {

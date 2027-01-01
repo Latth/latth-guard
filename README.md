@@ -44,6 +44,7 @@ The customer never sees the mailbox or the 2FA secret. Mails that could hand ove
 
 - Search for the game on Steam: the name, app ID and cover are filled in. A picture or short video of your own works too.
 - Choose where the code comes from: email, 2FA, both, or no code at all. The 2FA secret can be read from a picture of the QR code.
+- Save a mailbox once and pick it for every account that uses it. A new password is entered in one place.
 - Mark a game as open to everyone or as opening only with its own key, and leave a note for the customer.
 - Download all accounts as JSON. The file contains the passwords in plain text, so keep it safe.
 

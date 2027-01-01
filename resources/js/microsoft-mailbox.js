@@ -1,4 +1,4 @@
-/** Hesap formundaki "Microsoft ile bağlan" adımı: kodu gösterir ve mağaza onaylayana kadar sorar. */
+/** Posta kutusu sayfasındaki "Microsoft ile bağlan" adımı: kodu gösterir ve mağaza onaylayana kadar sorar. */
 export default ({ startUrl, checkUrl, address, messages }) => ({
     address,
     code: '',

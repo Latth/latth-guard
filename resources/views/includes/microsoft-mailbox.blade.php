@@ -1,9 +1,9 @@
-{{-- Outlook ve Hotmail kutusunu bağlama; hesap formunun içinde, kayıtlı e-posta Microsoft'a aitse --}}
+{{-- Outlook ve Hotmail kutusunu bağlama; posta kutusu sayfasında, e-posta Microsoft'a aitse --}}
 @php
     $mailboxOptions = [
-        'startUrl' => route('store.microsoft.start', $account),
-        'checkUrl' => route('store.microsoft.check', $account),
-        'address' => $account->mailbox_token ? $account->mailbox_address : null,
+        'startUrl' => route('store.microsoft.start', $mailbox),
+        'checkUrl' => route('store.microsoft.check', $mailbox),
+        'address' => $mailbox->token ? $mailbox->address : null,
         'messages' => [
             'declined' => __('The connection was refused on the Microsoft page.'),
             'expired' => __('The code has expired. Start again.'),
@@ -19,12 +19,12 @@
             <x-chip tone="green" icon="check">{{ __('Connected') }}</x-chip>
             <span class="font-mono text-sm [overflow-wrap:anywhere]" x-text="address"></span>
         </div>
-        @if($account->mailbox_address && ! $account->mailbox_token)
+        @if($mailbox->address && ! $mailbox->token)
             <p x-show="!address" class="text-coral">{{ __('The connection to this mailbox was lost. Connect it again.') }}</p>
         @endif
 
         <div x-show="code" x-cloak class="card flex w-full flex-col items-start gap-4">
-            <p>{{ __('Open the Microsoft page, sign in with the email of this account and enter this code. Use a private window if you are signed in to another Microsoft account.') }}</p>
+            <p>{{ __('Open the Microsoft page, sign in with this email address and enter this code. Use a private window if you are signed in to another Microsoft account.') }}</p>
             <output class="font-mono text-3xl font-bold tracking-wide text-brass" x-text="code"></output>
             <a :href="url" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><x-icon name="link" />{{ __('Open the Microsoft page') }}</a>
             <p class="hint">{{ __('This page notices it by itself when you are done. Keep it open.') }}</p>

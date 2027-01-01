@@ -1,8 +1,9 @@
-/** Hesap formu: Steam'de oyun arama, kapak önizleme ve QR'dan 2FA gizli anahtarı okuma. */
-export default ({ searchUrl, title, appId, cover, secret }) => ({
+/** Hesap formu: Steam'de oyun arama, kapak önizleme, posta kutusu seçimi ve QR'dan 2FA gizli anahtarı okuma. */
+export default ({ searchUrl, title, appId, cover, mailbox, secret }) => ({
     title,
     appId,
     cover,
+    mailbox,
     secret,
     results: [],
     qrStatus: '',

@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\AccountReport;
 use App\Models\ApiKey;
 use App\Models\LicenseKey;
+use App\Models\Mailbox;
 use App\Models\StoreEvent;
 use App\Models\StoreReview;
 use App\Policies\StoreRecordPolicy;
@@ -37,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['layouts.panel', 'pages.store.dashboard'], fn ($view) => $view->with('openReports', auth()->user()->reports()->where('status', 1)->count()));
 
         // Mağaza kayıtlarının hepsi aynı sahiplik kuralını kullanır
-        foreach ([Account::class, AccountReport::class, ApiKey::class, LicenseKey::class, StoreEvent::class, StoreReview::class] as $model) {
+        foreach ([Account::class, AccountReport::class, ApiKey::class, LicenseKey::class, Mailbox::class, StoreEvent::class, StoreReview::class] as $model) {
             Gate::policy($model, StoreRecordPolicy::class);
         }
     }
