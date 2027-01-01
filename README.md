@@ -74,7 +74,7 @@ docker compose up -d --build
 docker compose exec app php artisan guard:install --skip-env --email=you@example.com
 ```
 
-For Steam Guard codes, the mailbox of the account must allow IMAP. Gmail, Yahoo, iCloud, Yandex, Mail.ru, GMX, Zoho and many others work, and so does your own domain. Most of them need an app password. Outlook, Hotmail and Proton do not work, because they do not accept a password over IMAP. See [mailboxes](docs/configuration.md#steam-guard-mailboxes).
+For Steam Guard codes, the mailbox of the account must allow IMAP. Gmail, Yahoo, iCloud, Yandex, Mail.ru, GMX, Zoho and many others work, and so does your own domain. Most of them need an app password. Outlook and Hotmail work after a one-time setup with Microsoft. Proton does not work. See [mailboxes](docs/configuration.md#steam-guard-mailboxes).
 
 ## Documentation
 

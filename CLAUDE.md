@@ -32,7 +32,7 @@ The app does NOT use the default `User` model for auth. The auth provider is `St
 ### Key Domain Models (all in `app/Models/`)
 
 - **Store** — The authenticated user entity: a reseller store. Owns accounts, license keys, API keys, reports, events and reviews. `parent_store_id` set = dealer of that store (`isDealer()`, `parentStore`, `dealers`, `accountAccess`). `sellableAccounts()` = accounts it may give to customers (own, or for a dealer the parent's enabled ones below their limit); `max_generate` (null = unlimited) is checked against `generated_count`; `canUsePanel()` is false when `global_access` is off. `activePredefinedEvents()` = campaigns it has switched on.
-- **Account** — A game account with `username`, `steam_password`, `email`, `password` (email password), `otp_type` (email/totp/none), `rockstar_secret`, `show_for_all` (whether it appears in the public catalog). `steam_password`, `password` and `rockstar_secret` use the `encrypted` cast and are hidden from serialization. `sensitiveHiddenAccount()` nulls email/password before the customer view; `onlyGameDetails()` strips all credentials for public views; `toApiResponse()` for API output. `showcase()` gives the covers on the key and login pages: the newest public games that have one.
+- **Account** — A game account with `username`, `steam_password`, `email`, `password` (email password), `otp_type` (email/totp/none), `rockstar_secret`, `show_for_all` (whether it appears in the public catalog). `steam_password`, `password`, `rockstar_secret` and `mailbox_token` use the `encrypted` cast and are hidden from serialization. `sensitiveHiddenAccount()` nulls email/password before the customer view; `onlyGameDetails()` strips all credentials for public views; `toApiResponse()` for API output. `showcase()` gives the covers on the key and login pages: the newest public games that have one.
 - **LicenseKey** — Keys given to customers (`use_key`). Games are always in `slots`; a free slot (`freeSlots()`) means the customer picks a game. `end_date` is a number of days counted from `first_use`; `refresh_get_time` is hours between codes. `isUsable()` = not disabled and not expired.
 - **KeySlot** — A game bound to a key (up to `max_accounts` per key), with its own code timers: `secondsUntilGuardCode()`, `secondsUntilRockstarCode()` (0 = allowed). Its `account_id` becomes null if the account is deleted; `used_game` is kept for sales history.
 - **Customer** — Optional customer login (`customer` guard, username + password). **CustomerReward** records claimed reward keys.
@@ -53,7 +53,8 @@ Business rules live here; the panel, the customer pages and the API all call the
 
 - **KeyService** — Generates keys (limits, prefix), binds and replaces games, reward keys, starts the key lifetime
 - **CodeService** — Gives a Steam Guard or 2FA code for a slot: checks the key, the wait time and a per-slot lock
-- **SteamGuardService** — Reads the login code from the account's mailbox over IMAP
+- **SteamGuardService** — Reads the login code from the account's mailbox over IMAP, or through MicrosoftMailService
+- **MicrosoftMailService** — Outlook/Hotmail: device code sign-in (`MicrosoftMailboxController`), token refresh, reading mails with Microsoft Graph. Needs `GUARD_MICROSOFT_CLIENT_ID`. A mail without headers is skipped, because the header tells recovery mails apart. `mailbox_token` empty but `mailbox_address` set = connection lost
 - **RewardService** — "Buy X, get 1 free" campaign progress and claims
 
 A broken rule throws `App\Exceptions\KeyException`. `bootstrap/app.php` turns it into JSON for the API or `back()->with('error')` for web pages, so controllers do not catch it. Show messages with `@include('includes.flash')`.
@@ -93,7 +94,7 @@ Ownership is checked on the route, not in the controller: `->can('manage', 'acco
 
 - **TotpService** (`app/Utils/TotpService.php`) — Generates TOTP codes, handles `otpauth://` URL parsing
 - **SqliteConnection** (`app/Utils/SqliteConnection.php`) — Makes concurrent SQLite transactions wait for each other instead of failing
-- **MailServer** (`app/Utils/MailServer.php`) — Finds the IMAP server of an email address: `GUARD_IMAP_HOSTS`, known providers, MX record, then `mail.<domain>`. Null means the provider does not accept passwords (Microsoft, Proton)
+- **MailServer** (`app/Utils/MailServer.php`) — Finds the IMAP server of an email address: `GUARD_IMAP_HOSTS`, known providers, MX record, then `mail.<domain>`. Null means no password access: `isMicrosoft()` mailboxes go through MicrosoftMailService, Proton is unsupported
 - **GeneratorUtils** (`app/Utils/GeneratorUtils.php`) — Cryptographically secure numeric code generation
 
 ### Frontend
@@ -102,7 +103,7 @@ Blade, Tailwind v4 and Alpine, bundled by Vite; nothing is loaded from a CDN.
 
 - **Layouts** (`resources/views/layouts/`): `panel` (store and super admin), `customer`, both on `base`. Error pages use `errors/layout`.
 - **Components** (`resources/views/components/`): `x-field`, `x-icon`, `x-cover`, `x-game`, `x-copy-button`, `x-delete-button`... Look here before writing markup. Colours and component classes (`btn`, `card`, `split-card`, `data-table`) are in `resources/css/app.css`.
-- **JavaScript:** no inline handlers (`onclick` etc.; a test checks this). Simple behaviour comes from `data-*` attributes in `resources/js/app.js` (`data-copy`, `data-confirm`, `data-once`, `data-autosubmit`, `data-filter`). Larger parts are the Alpine components `codeBox`, `keyGenerator` and `accountForm`, which get their options through `{{ Js::from($options) }}`.
+- **JavaScript:** no inline handlers (`onclick` etc.; a test checks this). Simple behaviour comes from `data-*` attributes in `resources/js/app.js` (`data-copy`, `data-confirm`, `data-once`, `data-autosubmit`, `data-filter`). Larger parts are the Alpine components `codeBox`, `keyGenerator`, `accountForm` and `microsoftMailbox`, which get their options through `{{ Js::from($options) }}`.
 - In Blade write `x-on:error`, not `@error`: the short form is a Blade directive.
 
 ### Languages

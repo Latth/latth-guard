@@ -6,6 +6,8 @@ use App\Http\Requests\AccountRequest;
 use App\Models\Account;
 use App\Models\KeySlot;
 use App\Models\Platform;
+use App\Services\MicrosoftMailService;
+use App\Utils\MailServer;
 use Illuminate\Http\Request;
 
 class AccountController extends Controller
@@ -34,12 +36,16 @@ class AccountController extends Controller
 
     public function store(AccountRequest $request)
     {
-        $request->user()->accounts()->create($request->validated());
+        $account = $request->user()->accounts()->create($request->validated());
+
+        if ($account->needsMicrosoft()) {
+            return redirect()->to(route('store.accounts.edit', $account).'#mailbox')->with('success', __('Account added. One step is left: connect its mailbox below.'));
+        }
 
         return redirect()->route('store.accounts')->with('success', __('Account added.'));
     }
 
-    public function edit(Account $account)
+    public function edit(Account $account, MailServer $mailServer, MicrosoftMailService $microsoft)
     {
         if (! $account->editable) {
             return redirect()->route('store.accounts')->with('error', __('You do not have permission to edit this account.'));
@@ -48,6 +54,7 @@ class AccountController extends Controller
         return view('pages.store.account-form', [
             'account' => $account,
             'platforms' => $this->platforms(),
+            'connectsMicrosoft' => $microsoft->enabled() && $account->email && $mailServer->isMicrosoft($account->email),
             'keyCount' => KeySlot::where('account_id', $account->id)->count(),
         ]);
     }

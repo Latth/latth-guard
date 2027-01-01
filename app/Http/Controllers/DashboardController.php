@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\KeySlot;
 use App\Models\Notification;
 use App\Models\Store;
+use App\Services\MicrosoftMailService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -14,9 +15,12 @@ class DashboardController extends Controller
 {
     private const TOP_GAMES = 8;
 
-    public function __invoke(Request $request)
+    public function __invoke(Request $request, MicrosoftMailService $microsoft)
     {
         $store = $request->user();
+        // Zamanlanmış görev gerekmesin diye sayfa gönderildikten sonra burada yapılır
+        defer(fn () => $microsoft->keepAlive($store));
+
         $accounts = $store->sellableAccounts();
         $totalCodes = $store->licenseKeys()->count();
         $totalUsedCodes = $store->licenseKeys()->whereNotNull('first_use')->count();

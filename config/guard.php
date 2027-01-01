@@ -36,6 +36,9 @@ return [
         // Yalnızca kendinden imzalı sertifikalı bir posta sunucusu için kapatın
         'validate_cert' => (bool) env('GUARD_MAILBOX_VALIDATE_CERT', true),
 
+        // Outlook ve Hotmail için Microsoft uygulama kimliği (Application client ID). Boşsa bu kutular kullanılamaz.
+        'microsoft_client_id' => env('GUARD_MICROSOFT_CLIENT_ID'),
+
         // E-posta alan adı => IMAP sunucusu. Bilinen sağlayıcılar app/Utils/MailServer.php içindedir.
         // Ekleme veya değiştirme: GUARD_IMAP_HOSTS="example.com=imap.example.com,foo.net=mail.foo.net"
         'hosts' => collect($list((string) env('GUARD_IMAP_HOSTS', '')))

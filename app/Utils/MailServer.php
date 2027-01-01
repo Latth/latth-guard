@@ -68,18 +68,42 @@ class MailServer
         'mail.ovh.net' => 'ssl0.ovh.net',
     ];
 
-    /** IMAP'te şifreyle girişe izin vermeyen sağlayıcılar: Microsoft ve Proton */
-    private const UNSUPPORTED = [
-        'outlook.com', 'outlook.com.tr', 'hotmail.com', 'hotmail.com.tr', 'hotmail.co.uk', 'live.com', 'msn.com', 'windowslive.com',
-        'proton.me', 'protonmail.com', 'pm.me',
+    private const MICROSOFT = [
+        'outlook.com', 'outlook.com.tr', 'outlook.de', 'outlook.fr', 'outlook.es', 'outlook.it',
+        'hotmail.com', 'hotmail.com.tr', 'hotmail.co.uk', 'hotmail.de', 'hotmail.fr', 'hotmail.es', 'hotmail.it',
+        'live.com', 'msn.com', 'windowslive.com',
     ];
 
-    private const UNSUPPORTED_MX = ['protection.outlook.com', 'mx.microsoft', 'protonmail.ch'];
+    private const MICROSOFT_MX = ['protection.outlook.com', 'mx.microsoft'];
 
-    /** IMAP sunucusu; sağlayıcı şifreyle girişe izin vermiyorsa null. */
+    /** Hiçbir yoldan okunamayanlar: Proton */
+    private const UNSUPPORTED = ['proton.me', 'protonmail.com', 'pm.me'];
+
+    private const UNSUPPORTED_MX = ['protonmail.ch'];
+
+    /** IMAP sunucusu; posta kutusu şifreyle okunamıyorsa null. */
     public function for(string $email): ?string
     {
-        $domain = strtolower(substr((string) strrchr($email, '@'), 1));
+        $found = $this->find($email);
+
+        return $found === self::MICROSOFT || $found === self::UNSUPPORTED ? null : $found;
+    }
+
+    /** Microsoft şifre kabul etmez; bu kutular MicrosoftMailService ile okunur. */
+    public function isMicrosoft(string $email): bool
+    {
+        return $this->find($email) === self::MICROSOFT;
+    }
+
+    /** Alan adından belli mi? DNS'e sormaz, listelerde kullanılır. */
+    public static function isMicrosoftAddress(string $email): bool
+    {
+        return in_array(self::domain($email), self::MICROSOFT, true) && ! isset(config('guard.mailbox.hosts')[self::domain($email)]);
+    }
+
+    private function find(string $email): string|array
+    {
+        $domain = self::domain($email);
 
         // Yöneticinin .env'de yazdığı her şeyin önündedir
         if ($host = config('guard.mailbox.hosts')[$domain] ?? null) {
@@ -92,15 +116,21 @@ class MailServer
             }
         }
 
-        if (in_array($domain, self::UNSUPPORTED, true)) {
-            return null;
+        foreach ([self::MICROSOFT, self::UNSUPPORTED] as $domains) {
+            if (in_array($domain, $domains, true)) {
+                return $domains;
+            }
         }
 
         foreach ($this->mxRecords($domain) as $record) {
             $ends = fn (string $suffix): bool => str_ends_with('.'.strtolower($record), '.'.$suffix);
 
+            if (array_filter(self::MICROSOFT_MX, $ends)) {
+                return self::MICROSOFT;
+            }
+
             if (array_filter(self::UNSUPPORTED_MX, $ends)) {
-                return null;
+                return self::UNSUPPORTED;
             }
 
             foreach (self::MX as $suffix => $host) {
@@ -111,6 +141,11 @@ class MailServer
         }
 
         return 'mail.'.$domain;
+    }
+
+    private static function domain(string $email): string
+    {
+        return strtolower(substr((string) strrchr($email, '@'), 1));
     }
 
     /** @return string[] */

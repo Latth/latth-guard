@@ -57,6 +57,7 @@ For accounts with "Code sent by email", the application opens the account's mail
 
 | Setting | Default | What it does |
 |---|---|---|
+| `GUARD_MICROSOFT_CLIENT_ID` | empty | Turns on Outlook, Hotmail and Microsoft 365 mailboxes, see [below](#outlook-and-hotmail) |
 | `GUARD_IMAP_HOSTS` | empty | Extra mail servers, used before the built-in list: `example.com=imap.example.com,foo.net=mail.foo.net` |
 | `GUARD_MAILBOX_WINDOW_MINUTES` | `15` | Older mails are ignored |
 | `GUARD_MAILBOX_TIMEOUT` | `20` | Seconds to wait for the mail server |
@@ -72,7 +73,20 @@ For any other domain `mail.<domain>` is tried. The list is in `app/Utils/MailSer
 
 Most of these providers want an app password, not the normal one. Gmail, Yahoo, AOL, iCloud, Yandex, Mail.ru and Fastmail always do.
 
-**Outlook, Hotmail, Microsoft 365 and Proton do not work.** They do not accept a password over IMAP. The account form refuses them when the login code comes by email.
+Proton does not work, because it does not accept a password over IMAP. The account form refuses it when the login code comes by email.
+
+### Outlook and Hotmail
+
+Microsoft does not accept passwords over IMAP either. The store connects each mailbox once on the page of Microsoft, and the application then reads it through Microsoft Graph with a read-only permission. For this, Microsoft has to know your site. You do this once:
+
+1. Sign in to the [Microsoft Entra admin center](https://entra.microsoft.com). You need a directory; a free Azure account creates one.
+2. Open **Entra ID > App registrations > New registration**. Enter a name, which stores see while they connect a mailbox. Under **Supported account types** choose **Any Entra ID Tenant + Personal Microsoft accounts**. Leave the redirect address empty.
+3. In the new app open **Authentication** and turn on **Allow public client flows**.
+4. Copy **Application (client) ID** from the overview page into `.env`: `GUARD_MICROSOFT_CLIENT_ID=...`. No secret is needed.
+
+After that, a store adds an account with an Outlook or Hotmail address, saves it and presses **Connect with Microsoft**. The page shows a code to enter on the page of Microsoft, signed in with the email of that game account.
+
+The connection is stored encrypted. Microsoft ends it when it is not used for 90 days, when the password changes or when the permission is removed. Opening the dashboard renews connections that were not used for 30 days. A lost connection is marked in the account list, and the store connects it again.
 
 ## Domains and proxies
 

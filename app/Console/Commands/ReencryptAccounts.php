@@ -20,7 +20,7 @@ class ReencryptAccounts extends Command
 
     protected $description = 'Re-encrypt account passwords with the current APP_KEY';
 
-    private const FIELDS = ['steam_password', 'password', 'rockstar_secret'];
+    private const FIELDS = ['steam_password', 'password', 'rockstar_secret', 'mailbox_token'];
 
     public function handle(): int
     {

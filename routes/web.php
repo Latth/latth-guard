@@ -10,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DealerApplicationController;
 use App\Http\Controllers\GuardController;
 use App\Http\Controllers\LicenseKeyController;
+use App\Http\Controllers\MicrosoftMailboxController;
 use App\Http\Controllers\StoreEventController;
 use App\Http\Controllers\StoreLoginController;
 use App\Http\Controllers\StoreReviewController;
@@ -75,6 +76,9 @@ Route::middleware(['admin.auth'])->group(function () {
     Route::get('/store/accounts/{account}/edit', [AccountController::class, 'edit'])->can('manage', 'account')->name('store.accounts.edit');
     Route::put('/store/accounts/update/{account}', [AccountController::class, 'update'])->can('manage', 'account')->name('store.update-account');
     Route::delete('/store/accounts/delete/{account}', [AccountController::class, 'destroy'])->can('manage', 'account')->name('store.delete-account');
+
+    Route::post('/store/accounts/{account}/microsoft', [MicrosoftMailboxController::class, 'start'])->can('manage', 'account')->middleware('throttle:10,1,store.microsoft')->name('store.microsoft.start');
+    Route::post('/store/accounts/{account}/microsoft/check', [MicrosoftMailboxController::class, 'check'])->can('manage', 'account')->middleware('throttle:60,1,store.microsoft-check')->name('store.microsoft.check');
 
     Route::get('/store/accounts/reports', [AccountReportController::class, 'index'])->name('store.accounts.reports');
     Route::post('/store/update-report-status/{report}/{status}', [AccountReportController::class, 'updateStatus'])

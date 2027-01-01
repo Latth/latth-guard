@@ -37,6 +37,9 @@
                                 @foreach($methods as [$icon, $text])
                                     <span class="flex items-center gap-2"><x-icon :name="$icon" size="16" class="text-muted" />{{ $text }}</span>
                                 @endforeach
+                                @if($account->needsMicrosoft())
+                                    <a href="{{ route('store.accounts.edit', $account) }}#mailbox" class="mt-1.5 inline-block"><x-chip tone="red" icon="mail">{{ __('Connect the mailbox') }}</x-chip></a>
+                                @endif
                             </td>
                             <td>
                                 @if($account->show_for_all)

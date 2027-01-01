@@ -41,6 +41,15 @@ test('the provider of an own domain is found from its mx record', function (stri
     ['google.com.evil.test', 'mail.shop.test'],
 ]);
 
+test('microsoft mailboxes are told apart', function (string $email, string $record, bool $microsoft) {
+    expect(mailServer($record)->isMicrosoft($email))->toBe($microsoft);
+})->with([
+    ['a@hotmail.com', '', true],
+    ['a@shop.test', 'shop-test.mail.protection.outlook.com', true],
+    ['a@proton.me', '', false],
+    ['a@gmail.com', '', false],
+]);
+
 test('servers in the settings come first', function () {
     config(['guard.mailbox.hosts' => ['hotmail.com' => 'bridge.test']]);
 

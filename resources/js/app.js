@@ -2,11 +2,13 @@ import Alpine from 'alpinejs';
 import accountForm from './account-form';
 import codeBox from './code-box';
 import keyGenerator from './key-generator';
+import microsoftMailbox from './microsoft-mailbox';
 import { copyText } from './copy';
 
 Alpine.data('accountForm', accountForm);
 Alpine.data('codeBox', codeBox);
 Alpine.data('keyGenerator', keyGenerator);
+Alpine.data('microsoftMailbox', microsoftMailbox);
 Alpine.start();
 
 // Sayfalarda satır içi JavaScript yoktur; davranışlar data-* öznitelikleriyle bağlanır.

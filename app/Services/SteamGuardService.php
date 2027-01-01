@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\KeyException;
 use App\Models\Account;
 use App\Utils\MailServer;
+use Illuminate\Support\Carbon;
 use Throwable;
 use Webklex\IMAP\Facades\Client;
 
@@ -19,23 +20,59 @@ class SteamGuardService
     // Kod gibi görünen beş harfli kelimeler
     private const NOT_CODES = ['STEAM', 'GUARD', 'VALVE', 'LOGIN', 'EMAIL', 'ADMIN'];
 
-    public function __construct(private MailServer $mailServer) {}
+    public function __construct(private MailServer $mailServer, private MicrosoftMailService $microsoft) {}
 
     /** @throws KeyException Kod yoksa veya posta kutusuna ulaşılamıyorsa */
     public function latestCode(Account $account): string
     {
-        if (! $account->email || ! $account->password) {
+        $isMicrosoft = $account->email && $this->mailServer->isMicrosoft($account->email);
+
+        if (! $account->email || (! $account->password && ! $isMicrosoft)) {
             throw new KeyException('Account or email information not found.', 404);
         }
 
-        $host = $this->mailServer->for($account->email);
+        $window = config('guard.mailbox.window_minutes');
+        $since = now()->subMinutes($window);
 
-        if ($host === null) {
-            throw new KeyException('Codes cannot be read from the mailbox of this account. Contact your seller.');
+        try {
+            $mails = $isMicrosoft ? $this->microsoft->mails($account, self::SENDER, $since) : $this->imapMails($account, $since);
+
+            foreach ($mails as ['type' => $type, 'text' => $text, 'html' => $html]) {
+                // Yalnızca HTML gönderilmişse yasaklı bağlantılar ham halde aranır
+                if ($text === '') {
+                    $text = $this->isForbidden($html) ? '' : $this->htmlToText($html);
+                }
+
+                $code = $this->extractCode($text, $account->username, $type);
+
+                if ($code !== null) {
+                    return $code;
+                }
+            }
+        } catch (KeyException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            report($e);
+
+            throw preg_match('/timeout|timed out|connection/i', $e->getMessage())
+                ? new KeyException('The mail server is not responding.', 504)
+                : new KeyException('Could not fetch the guard code. Please try again later.', 502);
         }
 
+        throw new KeyException('No guard code found in the last :minutes minutes for this account.', 404, ['minutes' => $window]);
+    }
+
+    /**
+     * Steam'in $since'ten sonraki postaları, yeniden eskiye.
+     *
+     * @return iterable<array{type: string, text: string, html: string}>
+     */
+    private function imapMails(Account $account, Carbon $since): iterable
+    {
+        $host = $this->mailServer->for($account->email)
+            ?? throw new KeyException('Codes cannot be read from the mailbox of this account. Contact your seller.');
+
         $client = null;
-        $window = config('guard.mailbox.window_minutes');
 
         try {
             $client = Client::make([
@@ -50,8 +87,6 @@ class SteamGuardService
             ]);
             $client->connect();
 
-            $since = now()->subMinutes($window);
-
             // IMAP SINCE yalnızca güne bakar; dakika kontrolü aşağıda yapılır
             $messages = $client->getFolder('INBOX')->query()
                 ->from(self::SENDER)
@@ -65,34 +100,19 @@ class SteamGuardService
                 }
 
                 $type = $message->getHeader()->get('x-steam-message-type');
-                $type = is_array($type) ? implode('', $type) : (string) $type;
                 $text = (string) $message->getTextBody();
 
-                // Yalnızca HTML gönderilmişse yasaklı bağlantılar ham halde aranır
-                if ($text === '') {
-                    $html = (string) $message->getHTMLBody();
-                    $text = $this->isForbidden($html) ? '' : $this->htmlToText($html);
-                }
-
-                $code = $this->extractCode($text, $account->username, $type);
-
-                if ($code !== null) {
-                    return $code;
-                }
+                yield [
+                    'type' => is_array($type) ? implode('', $type) : (string) $type,
+                    'text' => $text,
+                    'html' => $text === '' ? (string) $message->getHTMLBody() : '',
+                ];
             }
-        } catch (Throwable $e) {
-            report($e);
-
-            throw preg_match('/timeout|timed out|connection/i', $e->getMessage())
-                ? new KeyException('The mail server is not responding.', 504)
-                : new KeyException('Could not fetch the guard code. Please try again later.', 502);
         } finally {
             if ($client?->isConnected()) {
                 $client->disconnect();
             }
         }
-
-        throw new KeyException('No guard code found in the last :minutes minutes for this account.', 404, ['minutes' => $window]);
     }
 
     /** Postadaki giriş kodu; posta bu hesaba ait bir giriş postası değilse null. */
