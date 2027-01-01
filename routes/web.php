@@ -63,6 +63,7 @@ Route::fallback(fn () => response()->view('errors.404', [], 404))->name('fallbac
 Route::middleware(['guest.auth'])->group(function () {
     Route::get('/store/login', [StoreLoginController::class, 'index'])->name('store.login');
     Route::get('/store/login/{token}', [StoreLoginController::class, 'loginLink'])->middleware('throttle:10,1,store.login-link')->name('store.login-link');
+    Route::post('/store/login/{token}', [StoreLoginController::class, 'useLoginLink'])->middleware('throttle:10,1,store.use-login-link')->name('store.use-login-link');
     Route::post('/store/send-code', [StoreLoginController::class, 'sendCode'])->middleware('throttle:10,1,store.send-code')->name('store.send-code');
     Route::get('/store/verify', [StoreLoginController::class, 'verifyCode'])->name('store.verify');
     Route::post('/store/verify-otp', [StoreLoginController::class, 'verifyOtp'])->middleware('throttle:10,1,store.verify-otp')->name('store.verify-otp');

@@ -109,7 +109,7 @@ The panel has no passwords: it emails a 6-digit code. Until a mail server is set
 php artisan guard:login-link you@example.com
 ```
 
-With Docker, put `docker compose exec app` in front.
+With Docker, put `docker compose exec app` in front. Open the link and press **Open the panel**.
 
 Then, in the panel:
 

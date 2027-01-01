@@ -81,6 +81,14 @@ class StoreLoginCode
         return $token;
     }
 
+    /** Bağlantı geçerliyse mağazayı döndürür, bağlantıyı harcamaz. */
+    public static function findLinkToken(string $token): ?Store
+    {
+        $storeId = Cache::get(self::linkKey($token));
+
+        return $storeId ? Store::find($storeId) : null;
+    }
+
     /** Bağlantı geçerliyse mağazayı döndürür ve bağlantıyı geçersiz kılar. */
     public static function redeemLinkToken(string $token): ?Store
     {

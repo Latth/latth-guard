@@ -54,12 +54,28 @@ test('a login link signs in once', function () {
     Artisan::call('guard:login-link', ['email' => $store->admin_email]);
     preg_match('#/store/login/\w{64}#', Artisan::output(), $match);
 
-    $this->get($match[0])->assertRedirect('/store/dashboard');
+    $this->post($match[0])->assertRedirect('/store/dashboard');
     $this->assertAuthenticatedAs($store);
 
     auth()->logout();
     $this->get($match[0])->assertRedirect('/store/login');
+    $this->post($match[0])->assertRedirect('/store/login');
     $this->assertGuest();
+});
+
+test('opening a login link does not use it up', function () {
+    $store = makeStore();
+    Artisan::call('guard:login-link', ['email' => $store->admin_email]);
+    preg_match('#/store/login/\w{64}#', Artisan::output(), $match);
+
+    // Mesajlaşma uygulamasının önizlemesi, ardından kullanıcının kendisi
+    foreach (range(1, 2) as $ignored) {
+        $this->get($match[0])->assertOk()->assertSee($store->store_name)->assertSee('action="'.url($match[0]).'"', false);
+        $this->assertGuest();
+    }
+
+    $this->post($match[0])->assertRedirect('/store/dashboard');
+    $this->assertAuthenticatedAs($store);
 });
 
 test('a login link expires and is refused for closed or unknown stores', function () {
@@ -68,6 +84,7 @@ test('a login link expires and is refused for closed or unknown stores', functio
     preg_match('#/store/login/\w{64}#', Artisan::output(), $match);
     $this->travel(11)->minutes();
     $this->get($match[0])->assertRedirect('/store/login');
+    $this->post($match[0])->assertRedirect('/store/login');
     $this->assertGuest();
 
     $store->update(['global_access' => false]);

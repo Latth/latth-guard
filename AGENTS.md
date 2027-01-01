@@ -11,7 +11,7 @@ LatthGuard is a Laravel 12 application that manages Steam account guard codes an
 - **Dev server:** `composer dev` — runs PHP server, queue listener, and Vite concurrently
 - **Setup:** `composer setup` — install deps, generate key, migrate, build assets
 - **Install:** `php artisan guard:install` — asks for the settings, writes `.env`, migrates and creates the first store; `--demo` adds sample data, `--no-interaction` uses the options and defaults
-- **Log in without mail:** `php artisan guard:login-link {email}` — prints a link that works once, for 10 minutes
+- **Log in without mail:** `php artisan guard:login-link {email}` — prints a link that works once, for 10 minutes; opening it only shows a button, the button logs in
 - **Demo data:** `php artisan db:seed --class=DemoSeeder` — store `nova@example.com`, customer `demo` / `demo-password`, key `NOVA-DEMO`
 - **Assets:** `npm run dev` / `npm run build` — pages need the build, tests do not
 - **Tests:** `composer test` or `php artisan test` — runs Pest test suite

@@ -608,6 +608,7 @@
     "Write a real customer's review in their own words.": "Müşterinden gelen yorumu kendi sözleriyle yaz.",
     "Write the invite link of your server, for example https://discord.gg/abc123.": "Sunucunun davet bağlantısını yaz, örneğin https://discord.gg/abc123.",
     "Write the number with its country code, for example +90 555 123 45 67.": "Numarayı ülke koduyla yaz, örneğin +90 555 123 45 67.",
+    "You are logging in to :store. This link works once.": ":store mağazasına giriyorsun. Bu bağlantı bir kez çalışır.",
     "You can still pick :count.|You can still pick :count.": ":count hakkın kaldı.",
     "You cannot open this page.": "Bu sayfayı açma yetkin yok.",
     "You do not have permission to edit this account.": "Bu hesabı düzenleme yetkin yok.",

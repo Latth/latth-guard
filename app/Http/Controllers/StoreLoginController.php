@@ -62,14 +62,30 @@ class StoreLoginController extends Controller
         return $this->completeLogin($store);
     }
 
-    /** guard:login-link komutunun verdiği tek kullanımlık bağlantı. */
+    /**
+     * guard:login-link komutunun verdiği tek kullanımlık bağlantı. Yalnızca onay sayfasını açar:
+     * mesajlaşma uygulamaları önizleme için adresi kendileri açar, bağlantı o sırada harcanmamalı.
+     */
     public function loginLink(string $token)
+    {
+        $store = StoreLoginCode::findLinkToken($token);
+
+        return $store
+            ? view('pages.store.login-link', compact('store', 'token'))
+            : $this->invalidLoginLink();
+    }
+
+    /** Onay sayfasındaki düğme: bağlantıyı harcar ve giriş yapar. */
+    public function useLoginLink(string $token)
     {
         $store = StoreLoginCode::redeemLinkToken($token);
 
-        return $store
-            ? $this->completeLogin($store)
-            : redirect()->route('store.login')->withErrors(['admin_email' => __('This login link has expired or was already used.')]);
+        return $store ? $this->completeLogin($store) : $this->invalidLoginLink();
+    }
+
+    private function invalidLoginLink()
+    {
+        return redirect()->route('store.login')->withErrors(['admin_email' => __('This login link has expired or was already used.')]);
     }
 
     private function completeLogin(Store $store)
