@@ -18,31 +18,107 @@ A self-hosted panel for stores that sell access to game accounts. Customers ente
 
 The customer never sees the mailbox or the 2FA secret. Mails that could hand over the account, such as a password reset, are skipped.
 
-## What it does
+## Features
 
-**For customers**
+### For customers
 
-- Enter a key, pick a game, see the username and password
-- Get the Steam Guard code from the account's mailbox, or a 2FA code for Rockstar and others
-- Keep all keys in one optional account, without giving an email address
-- Report a problem to the store
-
-**For stores**
-
-- Accounts with encrypted passwords, and keys with an end date, a number of games and a wait between codes
-- Own store page, also on a subdomain or [own domain](docs/custom-domain.md)
-- Campaigns such as "buy 5, get 1 free", reviews, problem reports and sales figures
-- [API](docs/api.md) for a shop or a Discord bot
-
-**For the owner of the installation**
-
-- Many stores in one installation, and dealers with their own limits
-- Notices for stores and customers
-- English and Turkish; [more languages](CONTRIBUTING.md#texts-and-languages) can be added with one file
-
-| Customer | Store panel |
+| Account and login code | Own games and gifts |
 |---|---|
-| ![Account details with the login code](docs/images/account.jpg) | ![Store panel](docs/images/panel.jpg) |
+| ![Account details with the login code](docs/images/account.jpg) | ![The games of a customer and a free game to claim](docs/images/rewards.jpg) |
+
+- **Open a game with a key.** No sign-up and no email address. The page shows the username, the password, the end date of the key and a note from the store, with copy buttons.
+- **Get the login code at any hour.** Steam Guard codes come from the account's mailbox. 2FA codes for Rockstar and other services are calculated on the spot.
+- **Several games on one key.** The store can bind the game itself, or let the customer pick from the catalog.
+- **Optional account.** A username and password keep all keys in one place. No email is asked for.
+- **Gifts.** With the "buy 5, get 1 free" campaign, customers see their progress and claim the free game themselves.
+- **Report a problem.** Ten ready-made problems, an urgency and a description go to the store together with the key and the game.
+- Works on phones, in English and Turkish.
+
+### For stores
+
+| Panel | Generating keys |
+|---|---|
+| ![Store panel with sales figures](docs/images/panel.jpg) | ![Form for generating keys](docs/images/keys.jpg) |
+
+**Accounts**
+
+- Search for the game on Steam: the name, app ID and cover are filled in. A picture or short video of your own works too.
+- Choose where the code comes from: email, 2FA, both, or no code at all. The 2FA secret can be read from a picture of the QR code.
+- Mark a game as open to everyone or as opening only with its own key, and leave a note for the customer.
+- Download all accounts as JSON. The file contains the passwords in plain text, so keep it safe.
+
+**Keys**
+
+- Generate up to 1,000 keys at once, with your own prefix, and download them as a TXT file.
+- Set the number of games (1 to 10), the lifetime and the wait between two codes. The lifetime starts when the customer first uses the key.
+- Search by key or game, and filter by active, unused, expired and disabled.
+- Change a game, add another one, turn a key off or reset the wait. You also see the first and last use and the last IP address.
+
+**Customers and sales**
+
+- Dashboard with used keys, activity of the last 24 hours, best sellers, recent activity and a few suggestions.
+- Problem reports with a status: new, in progress, solved.
+- Five ready-made campaigns, and announcements you write yourself.
+
+**Your own page**
+
+![Store page with the key form, recent sales and games](docs/images/store.jpg)
+
+- Key form, recent sales, featured games, reviews that you add, and a searchable catalog.
+- Opens at `/your-store`, on a subdomain or on [your own domain](docs/custom-domain.md).
+
+### For dealers
+
+![Settings of a dealer: level, key quota and account access](docs/images/dealer.jpg)
+
+Dealers sell the games of the main store under their own name. They apply with an invite code that works once. After the approval they have their own panel, store page, keys and customers.
+
+- Choose which accounts a dealer can sell, and for how many keys each.
+- Set a total key quota, or none.
+- Bronze, silver and gold levels: give an account a lowest level, and it opens or closes as the level of a dealer changes.
+
+### For the owner
+
+- See all stores, with their key and customer counts. Turn off the panel of a store without breaking the keys it has sold.
+- Look up the customers of a store and give them gift keys.
+- Publish notices for stores, or for customers too.
+- Add platforms. Steam, Rockstar, Epic Games, Xbox and PlayStation are there from the start.
+- Use your own name, logo, language and time zone, all from [`.env`](docs/configuration.md).
+
+### API
+
+Connect a shop or a Discord bot: list the games, generate a key, add a game to a key, and get account details, Steam Guard codes and 2FA codes. The limits and waits are the same as on the site. Stores create their API keys in the panel and can limit them to one domain.
+
+```bash
+curl -X POST https://guard.example.com/api/create-key \
+  -H "Authorization: Bearer lg_live_..." \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{"account_id": 1, "end_date": 30}'
+```
+
+See the [API documentation](docs/api.md).
+
+### Security
+
+- Account passwords, mailbox passwords and 2FA secrets are encrypted in the database. API keys are stored only as a hash.
+- The panel has no password to steal: a six-digit code comes by email and expires after 3 minutes.
+- Each store reaches only its own records. Tests open every page as a visitor, customer, store and dealer.
+- Attempts on keys, logins and the API are limited.
+- Fonts and scripts come from your own server, and a content security policy blocks foreign scripts.
+- Every change is tested on PHP 8.3 and 8.4 with SQLite and MySQL, and scanned for leaked secrets and vulnerable dependencies.
+
+## Supported mailboxes
+
+| Provider | How it connects |
+|---|---|
+| Gmail, Yahoo, AOL, iCloud, Yandex, Mail.ru, Fastmail | App password |
+| GMX, Zoho, Web.de and [many more](docs/configuration.md#steam-guard-mailboxes) | Password or app password, depending on the provider |
+| Your own domain | The mail server of common hosts is found automatically; others can be [added](docs/configuration.md#steam-guard-mailboxes) |
+| Outlook, Hotmail, Microsoft 365 | Sign-in on the page of Microsoft, after a [one-time setup](docs/configuration.md#outlook-and-hotmail) by the owner |
+| Proton | Not supported |
+
+IMAP must be turned on in the mailbox, except for Microsoft.
 
 ## Try it
 
@@ -62,6 +138,8 @@ php artisan serve
 php artisan guard:login-link nova@example.com
 ```
 
+For the panel of a dealer, use `pixel@example.com`. To see a customer account with a gift, log in as `demo` with the password `demo-password`.
+
 The demo accounts are invented, so Steam Guard codes do not arrive there. The 2FA code of the game Grand Theft Auto V works.
 
 ## Install it
@@ -74,7 +152,13 @@ docker compose up -d --build
 docker compose exec app php artisan guard:install --skip-env --email=you@example.com
 ```
 
-For Steam Guard codes, the mailbox of the account must allow IMAP. Gmail, Yahoo, iCloud, Yandex, Mail.ru, GMX, Zoho and many others work, and so does your own domain. Most of them need an app password. Outlook and Hotmail work after a one-time setup with Microsoft. Proton does not work. See [mailboxes](docs/configuration.md#steam-guard-mailboxes).
+SQLite, MySQL and MariaDB are supported. No cron job or queue worker is needed.
+
+| Command | What it does |
+|---|---|
+| `php artisan guard:install` | Asks for the settings, prepares the database and creates the main store |
+| `php artisan guard:login-link <email>` | Prints a panel login link that works once, for 10 minutes |
+| `php artisan guard:reencrypt` | Encrypts the stored passwords with a new `APP_KEY`. Put the old one in `APP_PREVIOUS_KEYS` first |
 
 ## Documentation
 
@@ -84,7 +168,7 @@ For Steam Guard codes, the mailbox of the account must allow IMAP. Gmail, Yahoo,
 - [API](docs/api.md)
 - [Contributing](CONTRIBUTING.md) and [security reports](SECURITY.md)
 
-Built with Laravel 12, Tailwind CSS and Alpine.js.
+Built with Laravel 12, Tailwind CSS and Alpine.js. English and Turkish are included; [another language](CONTRIBUTING.md#texts-and-languages) needs two translated files and one line in the settings.
 
 Found a bug or have an idea? [Open an issue](https://github.com/Latth/latth-guard/issues).
 
