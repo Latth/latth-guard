@@ -1,0 +1,61 @@
+@extends('layouts.panel')
+
+@section('title', __('Accounts'))
+@section('subtitle', __('The game accounts your keys open.'))
+
+@section('actions')
+    @if($accounts->total() > 0)
+        <a href="{{ route('store.download-accounts-json') }}" class="btn btn-secondary" title="{{ __('The file contains passwords.') }}"><x-icon name="down" />{{ __('Download JSON') }}</a>
+    @endif
+    <a href="{{ route('store.add-account') }}" class="btn btn-primary"><x-icon name="plus" />{{ __('Add account') }}</a>
+@endsection
+
+@section('content')
+    @if($accounts->isNotEmpty() || request('search'))
+        <x-search :label="__('Search accounts')" :placeholder="__('Game or username')" />
+    @endif
+
+    @if($accounts->isEmpty())
+        <x-empty :title="request('search') ? __('No accounts found') : __('No accounts yet')">{{ request('search') ? __('Try another game name or username.') : __('Add your first game account, then generate keys for it.') }}</x-empty>
+    @else
+        <div class="table-wrap">
+            <table class="data-table">
+                <caption class="sr-only">{{ __('Accounts') }}</caption>
+                <thead><tr><th scope="col">{{ __('Game') }}</th><th scope="col">{{ __('Username') }}</th><th scope="col">{{ __('Login code') }}</th><th scope="col">{{ __('Store page') }}</th><th scope="col" class="end">{{ __('Actions') }}</th></tr></thead>
+                <tbody>
+                    @foreach($accounts as $account)
+                        <tr>
+                            <th scope="row"><x-game :account="$account" :sub="$account->platform_name" /></th>
+                            <td class="font-mono text-sm [overflow-wrap:anywhere]">{{ $account->username }}</td>
+                            <td>
+                                @php
+                                    $methods = array_filter([
+                                        $account->otp_type === 'email' ? ['mail', __('Email code')] : null,
+                                        $account->has_rockstar ? ['shield', __('2FA code')] : null,
+                                    ]) ?: [['check', __('No code')]];
+                                @endphp
+                                @foreach($methods as [$icon, $text])
+                                    <span class="flex items-center gap-2"><x-icon :name="$icon" size="16" class="text-muted" />{{ $text }}</span>
+                                @endforeach
+                            </td>
+                            <td>
+                                @if($account->show_for_all)
+                                    <x-chip tone="green">{{ __('Everyone') }}</x-chip>
+                                @else
+                                    <x-chip tone="yellow" icon="lock">{{ __('Own key') }}</x-chip>
+                                @endif
+                            </td>
+                            <td class="end">
+                                <span class="inline-flex gap-2">
+                                    <a href="{{ route('store.accounts.edit', $account) }}" class="icon-btn" aria-label="{{ __('Edit :name', ['name' => $account->title]) }}" title="{{ __('Edit') }}"><x-icon name="edit" /></a>
+                                    <x-delete-button :action="route('store.delete-account', $account)" :label="__('Delete :name', ['name' => $account->title])" :confirm="__('Delete :name? Customers lose access to it at once.', ['name' => $account->title])" />
+                                </span>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        {{ $accounts->links() }}
+    @endif
+@endsection
