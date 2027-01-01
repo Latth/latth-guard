@@ -256,6 +256,31 @@ LatthGuard está hecho con Laravel 12, Tailwind CSS y Alpine.js.
 
 ¿Has encontrado un error o tienes una idea? [Abre una issue](https://github.com/Latth/latth-guard/issues).
 
+## Equipo de desarrollo
+
+<table>
+<tr>
+<td align="center" valign="top" width="50%">
+<a href="https://github.com/Latth"><img src="../images/dev-latth.webp" width="400" alt="Latth"></a>
+<br><br>
+<b>Responsable de desarrollo</b>
+<br>
+Arquitectura, producto principal y nuevas funciones
+<br><br>
+<a href="https://github.com/Latth"><img src="https://img.shields.io/badge/GitHub-Latth-ffc845?style=for-the-badge&logo=github&logoColor=white&labelColor=0f1719" alt="GitHub: Latth"></a>
+</td>
+<td align="center" valign="top" width="50%">
+<a href="https://github.com/1eminozlu"><img src="../images/dev-1eminozlu.webp" width="400" alt="1eminozlu"></a>
+<br><br>
+<b>Responsable de seguridad y mantenimiento</b>
+<br>
+Correcciones de seguridad, actualizaciones y mantenimiento continuo
+<br><br>
+<a href="https://github.com/1eminozlu"><img src="https://img.shields.io/badge/GitHub-1eminozlu-8fe0b6?style=for-the-badge&logo=github&logoColor=white&labelColor=0f1719" alt="GitHub: 1eminozlu"></a>
+</td>
+</tr>
+</table>
+
 ## Antes de usarlo
 
 LatthGuard no está afiliado a Valve, Rockstar Games ni ninguna otra empresa, ni cuenta con su respaldo. Steam y Steam Guard son marcas de Valve Corporation.

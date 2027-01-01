@@ -274,6 +274,31 @@ curl -X POST https://guard.example.com/api/create-key \
 
 وجدت خطأ أو لديك فكرة؟ [افتح issue](https://github.com/Latth/latth-guard/issues).
 
+## فريق التطوير
+
+<table>
+<tr>
+<td align="center" valign="top" width="50%">
+<a href="https://github.com/Latth"><img src="../images/dev-latth.webp" width="400" alt="Latth"></a>
+<br><br>
+<b>قيادة التطوير</b>
+<br>
+البنية والمنتج الأساسي والميزات الجديدة
+<br><br>
+<a href="https://github.com/Latth"><img src="https://img.shields.io/badge/GitHub-Latth-ffc845?style=for-the-badge&logo=github&logoColor=white&labelColor=0f1719" alt="GitHub: Latth"></a>
+</td>
+<td align="center" valign="top" width="50%">
+<a href="https://github.com/1eminozlu"><img src="../images/dev-1eminozlu.webp" width="400" alt="1eminozlu"></a>
+<br><br>
+<b>إدارة الأمان والصيانة</b>
+<br>
+سد الثغرات الأمنية والتحديثات والصيانة المستمرة
+<br><br>
+<a href="https://github.com/1eminozlu"><img src="https://img.shields.io/badge/GitHub-1eminozlu-8fe0b6?style=for-the-badge&logo=github&logoColor=white&labelColor=0f1719" alt="GitHub: 1eminozlu"></a>
+</td>
+</tr>
+</table>
+
 ## قبل أن تستخدمه
 
 لا يرتبط LatthGuard بشركة Valve أو Rockstar Games أو أي شركة أخرى، ولا يحظى بتأييدها. Steam وSteam Guard علامتان تجاريتان لشركة Valve Corporation.
