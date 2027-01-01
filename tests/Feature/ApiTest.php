@@ -55,7 +55,7 @@ test('account_id picks the game on a key with several games', function () {
 
 test('the wait time is shared by the site and the api', function () {
     $key = makeKey($this->store, ['refresh_get_time' => 1], $this->account);
-    $this->postJson('/customer/get-rockstar-code', ['code' => $key->use_key, 'slot_id' => $key->slots()->sole()->id])->assertOk();
+    $this->postJson('/customer/get-code', ['code' => $key->use_key, 'slot_id' => $key->slots()->sole()->id, 'login' => 'main', 'type' => 'totp'])->assertOk();
 
     $response = $this->postJson('/api/get-2fa-code', ['use_key' => $key->use_key])->assertTooManyRequests();
     expect($response->json('remaining_seconds'))->toBeGreaterThan(3500)->toBeLessThanOrEqual(3600)

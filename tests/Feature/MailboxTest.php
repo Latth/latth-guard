@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 beforeEach(function () {
     $this->store = makeStore();
     $this->actingAs($this->store);
-    $this->form = ['title' => 'Game', 'username' => 'u1', 'otp_type' => 'email'];
+    $this->form = ['title' => 'Game', 'username' => 'u1', 'email_code' => '1'];
 });
 
 test('a mailbox typed once can be picked for the next account', function () {
@@ -39,7 +39,7 @@ test('an account whose code comes by email needs a mailbox', function () {
     $post(['mailbox_id' => 'x'])->assertSessionHasErrors('mailbox_id');
     expect(Account::count())->toBe(0)->and(Mailbox::count())->toBe(0);
 
-    $post(['otp_type' => 'none'])->assertSessionHasNoErrors();
+    $post(['email_code' => '0'])->assertSessionHasNoErrors();
     expect(Account::sole()->mailbox_id)->toBeNull();
 });
 
@@ -98,6 +98,7 @@ test('mailboxes of existing accounts are moved by the migration', function () {
     try {
         $this->artisan('migrate', ['--database' => 'move'])->assertSuccessful();
         DB::setDefaultConnection('move');
+        (require base_path('database/migrations/2027_01_01_000011_create_linked_logins_tables.php'))->down();
         $migration = require base_path($file);
         $migration->down();
         expect(Schema::hasTable('mailboxes'))->toBeFalse();

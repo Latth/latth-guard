@@ -32,7 +32,7 @@ test('a store name cannot inject script into the super admin panel', function ()
 test('account details cannot inject script into the pages that show them', function () {
     $store = makeStore();
     $key = makeKey($store);
-    $account = makeAccount($store, ['title' => INLINE_PAYLOAD, 'username' => INLINE_PAYLOAD, 'steam_password' => INLINE_PAYLOAD, 'rockstar_secret' => INLINE_PAYLOAD]);
+    $account = makeAccount($store, ['title' => INLINE_PAYLOAD, 'username' => INLINE_PAYLOAD, 'steam_password' => INLINE_PAYLOAD, 'totp_secret' => INLINE_PAYLOAD]);
     makeSlot($key, $account);
 
     $customer = $this->withSession(['customer_code_info' => ['use_key' => $key->use_key]])->get('/account-details')->assertOk()->getContent();

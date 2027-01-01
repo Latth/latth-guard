@@ -57,9 +57,9 @@ Route::get('/{slug}/games', [CustomerController::class, 'showGames'])->name('cus
 Route::post('/account-details', [CustomerController::class, 'checkCode'])->middleware('throttle:20,1,customer.check-code')->name('customer.check-code');
 Route::post('/bind-game', [CustomerController::class, 'bindGame'])->middleware('throttle:30,1,customer.bind-game')->name('customer.bind-game');
 Route::post('/report-store', [CustomerController::class, 'storeReport'])->middleware('throttle:10,1,customer.report.store')->name('customer.report.store');
-Route::post('/customer/get-steam-guard', [GuardController::class, 'getSteamGuard'])->middleware('throttle:20,1,customer.get-steam-guard')->name('customer.get-steam-guard');
-Route::post('/customer/get-rockstar-code', [GuardController::class, 'getRockstarCode'])->middleware('throttle:20,1,customer.get-rockstar-code')->name('customer.get-rockstar-code');
+Route::post('/customer/get-code', [GuardController::class, 'getCode'])->middleware('throttle:30,1,customer.get-code')->name('customer.get-code');
 Route::get('/api/steam-search', [GuardController::class, 'steamSearch'])->middleware('throttle:60,1,api.steam-search')->name('api.steam-search');
+Route::get('/api/steam-login', [GuardController::class, 'steamLogin'])->middleware('throttle:60,1,api.steam-login')->name('api.steam-login');
 
 Route::fallback(fn () => response()->view('errors.404', [], 404))->name('fallback.404');
 
@@ -104,7 +104,7 @@ Route::middleware(['admin.auth'])->group(function () {
     Route::post('/store/refresh-code/{key}', [LicenseKeyController::class, 'resetTimers'])->can('manage', 'key')->name('store.refresh-code');
     Route::post('/store/keys/{key}/toggle', [LicenseKeyController::class, 'toggle'])->can('manage', 'key')->name('store.toggle-key');
     Route::put('/store/keys/update-game/{key}', [LicenseKeyController::class, 'assignGame'])->can('manage', 'key')->name('store.update-key-game');
-    Route::put('/store/keys/update-max-accounts/{key}', [LicenseKeyController::class, 'updateMaxAccounts'])->can('manage', 'key')->name('store.update-key-max-accounts');
+    Route::put('/store/keys/update-limits/{key}', [LicenseKeyController::class, 'updateLimits'])->can('manage', 'key')->name('store.update-key-limits');
     Route::delete('/store/keys/{key}', [LicenseKeyController::class, 'destroy'])->can('manage', 'key')->name('store.delete-key');
 
     Route::get('/store/events', [StoreEventController::class, 'index'])->name('store.events');

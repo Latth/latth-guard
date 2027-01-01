@@ -35,25 +35,9 @@
                     </p>
                 </div>
 
-                <dl class="border-b border-line" x-data="{ shown: false }">
-                    <div class="flex items-center gap-2.5 border-t border-line py-4">
-                        <div class="min-w-0 flex-1">
-                            <dt class="text-sm text-muted">{{ __('Username') }}</dt>
-                            <dd class="font-mono text-lg tracking-tight [overflow-wrap:anywhere]">{{ $account->username }}</dd>
-                        </div>
-                        <x-copy-button :value="$account->username" :label="__('Copy the username')" />
-                    </div>
-                    @if($account->steam_password)
-                        <div class="flex items-center gap-2.5 border-t border-line py-4">
-                            <div class="min-w-0 flex-1">
-                                <dt class="text-sm text-muted">{{ __('Password') }}</dt>
-                                <dd class="font-mono text-lg tracking-tight [overflow-wrap:anywhere]"><span x-show="!shown">••••••••••</span><span x-show="shown" x-cloak>{{ $account->steam_password }}</span></dd>
-                            </div>
-                            <button type="button" class="icon-btn" @click="shown = !shown" :aria-pressed="shown" aria-label="{{ __('Show the password') }}" title="{{ __('Show the password') }}"><x-icon name="eye" /></button>
-                            <x-copy-button :value="$account->steam_password" :label="__('Copy the password')" />
-                        </div>
-                    @endif
-                </dl>
+                @unless($account->linkedLogin)
+                    <x-login-details :login="$account" />
+                @endunless
 
                 @if($account->notes)
                     <div class="flex gap-3 text-[15.5px]">
@@ -64,20 +48,37 @@
             </div>
         </div>
 
-        <div class="mt-10 flex flex-col gap-5">
-            @if($account->otp_type === 'email')
-                <x-code-box type="guard" :slot-model="$slot" :license-key="$code" :platform="$account->platform_name ?: 'Steam'" />
-            @endif
-            @if($account->has_rockstar)
-                <x-code-box type="totp" :slot-model="$slot" :license-key="$code" :platform="$account->platform_name" />
-            @endif
-            @if($account->otp_type !== 'email' && ! $account->has_rockstar)
-                <div class="card flex items-center gap-4">
-                    <x-icon name="check" size="30" class="text-mint" />
-                    <x-heading :sub="__('Sign in with the username and password.')">{{ __('This account needs no code') }}</x-heading>
-                </div>
-            @endif
-        </div>
+        @if($account->linkedLogin)
+            <ol class="mt-12 flex flex-col gap-12">
+                @foreach($account->logins() as $id => $login)
+                    <li class="flex flex-col gap-5">
+                        <div class="flex items-start gap-4">
+                            <span aria-hidden="true" class="display flex size-11 shrink-0 items-center justify-center rounded-full bg-brass text-xl text-ink">{{ $loop->iteration }}</span>
+                            <x-heading size="text-[clamp(22px,2.6vw,28px)]" :sub="$id === 'main'
+                                ? __('Sign in here first and start the game.')
+                                : ($login->username ? __('Use this account when the game shows its own sign-in window.') : __('If the game shows its own sign-in window, get the code here.'))">{{ $id === 'main' ? __('Sign in to :platform', ['platform' => $login->serviceName()]) : __('If the game asks for your :platform account', ['platform' => $login->serviceName()]) }}</x-heading>
+                        </div>
+                        @if($login->username || $login->password)
+                            <x-login-details :login="$login" />
+                        @endif
+                        @foreach($login->codeTypes() as $type)
+                            <x-code-box :login="$id" :type="$type" :slot-model="$slot" :license-key="$code" :platform="$login->serviceName()" />
+                        @endforeach
+                    </li>
+                @endforeach
+            </ol>
+        @else
+            <div class="mt-10 flex flex-col gap-5">
+                @forelse($account->codeTypes() as $type)
+                    <x-code-box login="main" :type="$type" :slot-model="$slot" :license-key="$code" :platform="$account->serviceName()" />
+                @empty
+                    <div class="card flex items-center gap-4">
+                        <x-icon name="check" size="30" class="text-mint" />
+                        <x-heading :sub="__('Sign in with the username and password.')">{{ __('This account needs no code') }}</x-heading>
+                    </div>
+                @endforelse
+            </div>
+        @endif
     @else
         <x-empty :title="__('This game is no longer available')">{{ __('The store removed the account. Report the problem and they will get back to you.') }}</x-empty>
     @endif

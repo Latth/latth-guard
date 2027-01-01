@@ -1,11 +1,12 @@
 import { copyText } from './copy';
 
 /** Müşterinin giriş kodu kutusu: kodu ister, gösterir ve yeni kod hakkına kadar sayar. */
-export default ({ url, key, slot, wait, messages }) => ({
+export default ({ url, form, wait, left, messages }) => ({
     code: '',
     error: '',
     loading: false,
     copied: false,
+    left, // kalan kod sayısı; sınır yoksa null
     readyAt: Date.now() + wait * 1000,
     now: Date.now(),
 
@@ -36,12 +37,13 @@ export default ({ url, key, slot, wait, messages }) => ({
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
                 },
-                body: JSON.stringify({ code: key, slot_id: slot }),
+                body: JSON.stringify(form),
             });
             const data = await response.json().catch(() => ({}));
 
             if (response.ok) {
                 this.code = data.code;
+                this.left = data.codes_left;
             } else if (response.status === 419) {
                 this.error = messages.expired;
             } else {

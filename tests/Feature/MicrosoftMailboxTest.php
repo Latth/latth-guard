@@ -3,7 +3,7 @@
 use App\Exceptions\KeyException;
 use App\Models\Account;
 use App\Models\Mailbox;
-use App\Services\SteamGuardService;
+use App\Services\LoginMailService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
@@ -81,7 +81,7 @@ test('another store cannot connect the mailbox', function () {
 test('the newest login code is read from the mailbox', function () {
     fakeMicrosoft([steamMail('<p>someoneelse</p><p>XXX99</p>'), steamMail('<p>gamer1</p><p>BBB22</p>'), steamMail('<p>gamer1</p><p>AAA11</p>')]);
 
-    expect(app(SteamGuardService::class)->latestCode(connected($this->account)))->toBe('BBB22')
+    expect(app(LoginMailService::class)->latestCode(connected($this->account)))->toBe('BBB22')
         ->and($this->mailbox->fresh()->token)->toBe('new-token');
     Http::assertSent(fn ($request) => str_contains(urldecode($request->url()), "address eq 'noreply@steampowered.com'"));
 });
@@ -89,7 +89,7 @@ test('the newest login code is read from the mailbox', function () {
 test('mails that could hand over the account are never used', function (array $mail) {
     fakeMicrosoft([$mail]);
 
-    expect(fn () => app(SteamGuardService::class)->latestCode(connected($this->account)))->toThrow(KeyException::class, 'No guard code found');
+    expect(fn () => app(LoginMailService::class)->latestCode(connected($this->account)))->toThrow(KeyException::class, 'No login code found');
 })->with([
     'recovery header' => [fn () => steamMail('<p>gamer1</p><p>AAA11</p>', [['name' => 'X-Steam-Message-Type', 'value' => 'CAccountRecoveryCode']])],
     'recovery link' => [fn () => steamMail('<p>gamer1</p><p>AAA11</p><a href="https://x.test/changepassword">Go</a>')],
@@ -99,7 +99,7 @@ test('mails that could hand over the account are never used', function (array $m
 test('a lost connection is shown to the store', function () {
     fakeMicrosoft(token: ['error' => 'invalid_grant'], status: 400);
 
-    expect(fn () => app(SteamGuardService::class)->latestCode(connected($this->account)))->toThrow(KeyException::class, 'cannot be read');
+    expect(fn () => app(LoginMailService::class)->latestCode(connected($this->account)))->toThrow(KeyException::class, 'cannot be read');
     expect($this->mailbox->fresh()->token)->toBeNull();
     $this->actingAs($this->store)->get('/store/accounts')->assertSee('Connect the mailbox');
     $this->get("/store/mailboxes/{$this->mailbox->id}/edit")->assertSee('was lost');
@@ -108,7 +108,7 @@ test('a lost connection is shown to the store', function () {
 test('a microsoft error does not drop the connection', function () {
     fakeMicrosoft(token: ['error' => 'temporarily_unavailable'], status: 503);
 
-    expect(fn () => app(SteamGuardService::class)->latestCode(connected($this->account)))->toThrow(KeyException::class, 'Could not fetch');
+    expect(fn () => app(LoginMailService::class)->latestCode(connected($this->account)))->toThrow(KeyException::class, 'Could not fetch');
     expect($this->mailbox->fresh()->token)->toBe('old-token');
 });
 
@@ -119,7 +119,7 @@ test('a new email address needs a new connection', function () {
 
 test('a new hotmail address leads to the connection step once', function () {
     $this->actingAs($this->store);
-    $form = ['title' => 'Game', 'username' => 'u', 'otp_type' => 'email'];
+    $form = ['title' => 'Game', 'username' => 'u', 'email_code' => '1'];
 
     $response = $this->post('/store/accounts/store-account', [...$form, 'mailbox_id' => 'new', 'email' => 'A@hotmail.com'])->assertSessionHasNoErrors();
     $mailbox = Mailbox::firstWhere('email', 'a@hotmail.com');

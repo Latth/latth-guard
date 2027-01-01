@@ -14,7 +14,7 @@ class MailboxController extends Controller
     public function index(Request $request)
     {
         return view('pages.store.mailboxes', [
-            'mailboxes' => $request->user()->mailboxes()->withCount('accounts')->orderBy('email')->get(),
+            'mailboxes' => $request->user()->mailboxes()->withCount(Mailbox::usage())->orderBy('email')->get(),
         ]);
     }
 
@@ -32,7 +32,7 @@ class MailboxController extends Controller
     public function edit(Mailbox $mailbox, MailServer $mailServer, MicrosoftMailService $microsoft)
     {
         return view('pages.store.mailbox-form', [
-            'mailbox' => $mailbox->loadCount('accounts'),
+            'mailbox' => $mailbox->loadCount(Mailbox::usage()),
             'connectsMicrosoft' => $microsoft->enabled() && $mailServer->isMicrosoft($mailbox->email),
         ]);
     }

@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\LoginService;
 use App\Http\Requests\AccountRequest;
 use App\Models\Account;
 use App\Models\KeySlot;
+use App\Models\Mailbox;
 use App\Models\Platform;
 use App\Utils\MailServer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AccountController extends Controller
 {
@@ -16,13 +19,16 @@ class AccountController extends Controller
         $store = $request->user();
 
         $accounts = $store->accounts()
-            ->with('mailbox')
+            ->with(['mailbox', 'linkedLogin.mailbox'])
             ->where('editable', true)
             ->when($request->query('search'), fn ($query, $search) => $query->where(fn ($query) => $query
                 ->where('title', 'like', "%{$search}%")
                 ->orWhere('username', 'like', "%{$search}%")
                 ->orWhere('platform_name', 'like', "%{$search}%")
-                ->orWhereRelation('mailbox', 'email', 'like', "%{$search}%")))
+                ->orWhereRelation('mailbox', 'email', 'like', "%{$search}%")
+                ->orWhereRelation('linkedLogin', 'username', 'like', "%{$search}%")
+                ->orWhereRelation('linkedLogin', 'platform_name', 'like', "%{$search}%")
+                ->orWhereRelation('linkedLogin.mailbox', 'email', 'like', "%{$search}%")))
             ->orderBy('id')
             ->paginate(10)
             ->withQueryString();
@@ -32,15 +38,15 @@ class AccountController extends Controller
 
     public function create(Request $request)
     {
-        return view('pages.store.account-form', ['account' => new Account, 'platforms' => $this->platforms(), 'mailboxes' => $this->mailboxes($request)]);
+        return view('pages.store.account-form', $this->formData($request, new Account(['email_code' => true])));
     }
 
     public function store(AccountRequest $request, MailServer $mailServer)
     {
-        $account = $request->user()->accounts()->create($request->accountData());
+        $mailbox = $this->save($request, $request->user()->accounts()->make(), $mailServer);
 
-        if ($this->mustConnect($account, $mailServer)) {
-            return redirect()->to(route('store.mailboxes.edit', $account->mailbox).'#mailbox')->with('success', __('Account added. One step is left: connect its mailbox below.'));
+        if ($mailbox) {
+            return redirect()->to(route('store.mailboxes.edit', $mailbox).'#mailbox')->with('success', __('Account added. One step is left: connect its mailbox below.'));
         }
 
         return redirect()->route('store.accounts')->with('success', __('Account added.'));
@@ -53,9 +59,7 @@ class AccountController extends Controller
         }
 
         return view('pages.store.account-form', [
-            'account' => $account,
-            'platforms' => $this->platforms(),
-            'mailboxes' => $this->mailboxes($request),
+            ...$this->formData($request, $account),
             'keyCount' => KeySlot::where('account_id', $account->id)->count(),
         ]);
     }
@@ -66,10 +70,10 @@ class AccountController extends Controller
             return back()->with('error', __('You do not have permission to edit this account.'));
         }
 
-        $account->update($request->accountData());
+        $mailbox = $this->save($request, $account, $mailServer);
 
-        if ($account->wasChanged('mailbox_id') && $this->mustConnect($account, $mailServer)) {
-            return redirect()->to(route('store.mailboxes.edit', $account->mailbox).'#mailbox')->with('success', __('Account saved. One step is left: connect its mailbox below.'));
+        if ($mailbox) {
+            return redirect()->to(route('store.mailboxes.edit', $mailbox).'#mailbox')->with('success', __('Account saved. One step is left: connect its mailbox below.'));
         }
 
         return back()->with('success', __('Account saved.'));
@@ -85,10 +89,15 @@ class AccountController extends Controller
     /** Mağazanın kendi yedeği: şifreler dahil tüm hesapları. */
     public function export(Request $request)
     {
-        $accounts = $request->user()->accounts()->with('mailbox')->get()->map(fn (Account $account) => [
-            ...$account->makeVisible(['steam_password', 'rockstar_secret'])->attributesToArray(),
+        $accounts = $request->user()->accounts()->with(['mailbox', 'linkedLogin.mailbox'])->get()->map(fn (Account $account) => [
+            ...$account->makeVisible(['steam_password', 'totp_secret'])->attributesToArray(),
             'email' => $account->mailbox?->email,
             'password' => $account->mailbox?->password,
+            'linked_login' => $account->linkedLogin ? [
+                ...$account->linkedLogin->only(['platform_name', 'username', 'password', 'email_code', 'totp_code', 'totp_secret']),
+                'mailbox_email' => $account->linkedLogin->mailbox?->email,
+                'mailbox_password' => $account->linkedLogin->mailbox?->password,
+            ] : null,
         ]);
 
         return response()->streamDownload(
@@ -98,22 +107,31 @@ class AccountController extends Controller
         );
     }
 
-    /** Kod, henüz bağlanmamış bir Microsoft kutusundan mı gelecek? */
-    private function mustConnect(Account $account, MailServer $mailServer): bool
+    /** Hesabı ikinci girişiyle birlikte kaydeder. Yeni seçilen bir Microsoft kutusu daha bağlanmamışsa onu döndürür. */
+    private function save(AccountRequest $request, Account $account, MailServer $mailServer): ?Mailbox
     {
-        $mailbox = $account->mailbox;
+        return DB::transaction(function () use ($request, $account, $mailServer) {
+            $account->fill($request->accountData())->save();
+            $linked = $request->linkedData();
+            $linked ? $account->setRelation('linkedLogin', $account->linkedLogin()->updateOrCreate([], $linked)) : $account->linkedLogin()->delete();
 
-        return $account->otp_type === 'email' && $mailbox && ! $mailbox->token && $mailServer->isMicrosoft($mailbox->email);
+            return $account->logins()
+                ->filter(fn ($login) => $login->email_code && ($login->wasRecentlyCreated || $login->wasChanged('mailbox_id')))
+                ->map(fn ($login) => $login->mailbox()->first())
+                ->first(fn (?Mailbox $mailbox) => $mailbox && ! $mailbox->token && $mailServer->isMicrosoft($mailbox->email));
+        });
     }
 
-    /** Formdaki seçenekler: id => e-posta */
-    private function mailboxes(Request $request): array
+    private function formData(Request $request, Account $account): array
     {
-        return $request->user()->mailboxes()->orderBy('email')->pluck('email', 'id')->all();
-    }
+        $platforms = Platform::where('active', true)->orderBy('name')->pluck('name')
+            ->push($account->platform_name, $account->linkedLogin?->platform_name)->filter()->unique()->values();
 
-    private function platforms()
-    {
-        return Platform::where('active', true)->orderBy('name')->get();
+        return [
+            'account' => $account,
+            'platforms' => $platforms->combine($platforms)->all(),
+            'services' => $platforms->mapWithKeys(fn (string $name) => [$name => LoginService::forPlatform($name)])->filter(),
+            'mailboxes' => $request->user()->mailboxes()->orderBy('email')->pluck('email', 'id')->all(),
+        ];
     }
 }

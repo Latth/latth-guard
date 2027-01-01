@@ -108,9 +108,9 @@ test('an expired or disabled key gets no codes', function (array $state) {
     $key = makeKey($store, $state);
     $slot = makeSlot($key, makeAccount($store));
 
-    $this->postJson('/customer/get-steam-guard', ['code' => $key->use_key, 'slot_id' => $slot->id])
+    $this->postJson('/customer/get-code', ['code' => $key->use_key, 'slot_id' => $slot->id, 'login' => 'main', 'type' => 'email'])
         ->assertForbidden()->assertJsonMissingPath('code');
-    $this->postJson('/customer/get-rockstar-code', ['code' => $key->use_key, 'slot_id' => $slot->id])
+    $this->postJson('/customer/get-code', ['code' => $key->use_key, 'slot_id' => $slot->id, 'login' => 'main', 'type' => 'totp'])
         ->assertForbidden()->assertJsonMissingPath('code');
 })->with([
     'expired' => [fn () => ['first_use' => now()->subDays(5), 'end_date' => 1]],
@@ -122,7 +122,7 @@ test('a valid key still gets a 2FA code', function () {
     $key = makeKey($store);
     $slot = makeSlot($key, makeAccount($store));
 
-    $this->postJson('/customer/get-rockstar-code', ['code' => $key->use_key, 'slot_id' => $slot->id])
+    $this->postJson('/customer/get-code', ['code' => $key->use_key, 'slot_id' => $slot->id, 'login' => 'main', 'type' => 'totp'])
         ->assertOk()->assertJsonStructure(['code']);
 });
 
@@ -132,7 +132,7 @@ test('mail server errors are not shown to the customer', function () {
     $key = makeKey($store);
     $slot = makeSlot($key, makeAccount($store));
 
-    $response = $this->postJson('/customer/get-steam-guard', ['code' => $key->use_key, 'slot_id' => $slot->id]);
+    $response = $this->postJson('/customer/get-code', ['code' => $key->use_key, 'slot_id' => $slot->id, 'login' => 'main', 'type' => 'email']);
 
     expect($response->assertServerError()->json('error'))->not->toBeNull()->not->toContain('secret-host');
 });

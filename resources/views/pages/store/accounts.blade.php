@@ -29,24 +29,24 @@
                             <th scope="row"><x-game :account="$account" :sub="$account->platform_name" /></th>
                             <td class="font-mono text-sm [overflow-wrap:anywhere]">{{ $account->username }}</td>
                             <td>
-                                @php
-                                    $methods = array_filter([
-                                        $account->otp_type === 'email' ? ['mail', __('Email code')] : null,
-                                        $account->has_rockstar ? ['shield', __('2FA code')] : null,
-                                    ]) ?: [['check', __('No code')]];
-                                @endphp
-                                @foreach($methods as [$icon, $text])
-                                    <span class="flex items-center gap-2"><x-icon :name="$icon" size="16" class="text-muted" />{{ $text }}</span>
+                                @foreach($account->logins() as $id => $login)
+                                    @php $types = $login->codeTypes(); @endphp
+                                    <div @class(['mt-3' => $id === 'linked'])>
+                                        @if($account->linkedLogin)<strong class="block text-[14.5px] font-[650]">{{ $login->serviceName() }}</strong>@endif
+                                        @foreach($types ?: ['none'] as $type)
+                                            <span class="flex items-center gap-2"><x-icon :name="['email' => 'mail', 'totp' => 'shield', 'none' => 'check'][$type]" size="16" class="text-muted" />{{ ['email' => __('Email code'), 'totp' => __('2FA code'), 'none' => __('No code')][$type] }}</span>
+                                        @endforeach
+                                        @if($login->email_code)
+                                            @if(! $login->mailbox)
+                                                <a href="{{ route('store.accounts.edit', $account) }}" class="mt-1.5 inline-block"><x-chip tone="red" icon="mail">{{ __('Choose a mailbox') }}</x-chip></a>
+                                            @elseif($login->mailbox->needsMicrosoft())
+                                                <a href="{{ route('store.mailboxes.edit', $login->mailbox) }}#mailbox" class="mt-1.5 inline-block"><x-chip tone="red" icon="mail">{{ __('Connect the mailbox') }}</x-chip></a>
+                                            @else
+                                                <span class="block text-[13.5px] text-muted [overflow-wrap:anywhere]">{{ $login->mailbox->email }}</span>
+                                            @endif
+                                        @endif
+                                    </div>
                                 @endforeach
-                                @if($account->otp_type === 'email')
-                                    @if(! $account->mailbox)
-                                        <a href="{{ route('store.accounts.edit', $account) }}" class="mt-1.5 inline-block"><x-chip tone="red" icon="mail">{{ __('Choose a mailbox') }}</x-chip></a>
-                                    @elseif($account->mailbox->needsMicrosoft())
-                                        <a href="{{ route('store.mailboxes.edit', $account->mailbox) }}#mailbox" class="mt-1.5 inline-block"><x-chip tone="red" icon="mail">{{ __('Connect the mailbox') }}</x-chip></a>
-                                    @else
-                                        <span class="block text-[13.5px] text-muted [overflow-wrap:anywhere]">{{ $account->mailbox->email }}</span>
-                                    @endif
-                                @endif
                             </td>
                             <td>
                                 @if($account->show_for_all)

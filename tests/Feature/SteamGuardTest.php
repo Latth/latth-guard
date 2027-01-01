@@ -1,33 +1,11 @@
 <?php
 
 use App\Exceptions\KeyException;
-use App\Services\SteamGuardService;
-use Illuminate\Support\Carbon;
-use Webklex\IMAP\Facades\Client;
-
-/** Posta kutusunda bu postalar varmış gibi davranır; eskiden yeniye sıralı. */
-function fakeMailbox(array $mails): void
-{
-    $messages = collect($mails)->map(function (array $mail) {
-        $message = Mockery::mock();
-        $message->shouldReceive('getDate->toDate')->andReturn($mail['date'] ?? Carbon::now());
-        $message->shouldReceive('getHeader->get')->andReturn($mail['type'] ?? '');
-        $message->shouldReceive('getTextBody')->andReturn($mail['text'] ?? '');
-        $message->shouldReceive('getHTMLBody')->andReturn($mail['html'] ?? '');
-
-        return $message;
-    });
-
-    $client = Mockery::mock();
-    $client->shouldReceive('connect', 'disconnect');
-    $client->shouldReceive('isConnected')->andReturn(true);
-    $client->shouldReceive('getFolder->query->from->since->text->get')->andReturn($messages);
-    Client::swap(Mockery::mock()->shouldReceive('make')->andReturn($client)->getMock());
-}
+use App\Services\LoginMailService;
 
 function latestCode(): string
 {
-    return app(SteamGuardService::class)->latestCode(makeAccount(makeStore(), ['username' => 'gamer1']));
+    return app(LoginMailService::class)->latestCode(makeAccount(makeStore(), ['username' => 'gamer1']));
 }
 
 test('the newest login code wins', function () {
@@ -39,7 +17,7 @@ test('the newest login code wins', function () {
 test('mails that could hand over the account are never used', function (array $mail) {
     fakeMailbox([$mail]);
 
-    expect(fn () => latestCode())->toThrow(KeyException::class, 'No guard code found');
+    expect(fn () => latestCode())->toThrow(KeyException::class, 'No login code found');
 })->with([
     'recovery header' => [['type' => 'AccountRecoveryCode', 'text' => "gamer1\nAAA11"]],
     'password change' => [['text' => "gamer1\nAAA11\nhttps://store.steampowered.com/login/changepassword"]],
@@ -49,6 +27,7 @@ test('mails that could hand over the account are never used', function (array $m
     'an account with a longer name' => [['text' => "gamer10\nAAA11"]],
     'an account with a longer start' => [['text' => "my_gamer1\nAAA11"]],
     'the name in the address of the mailbox' => [['text' => "other\nAAA11\nSent to gamer1@gmail.com and gamer1+x@gmail.com, x.gamer1@gmail.com"]],
+    'a sender that only looks like steam' => [['text' => "gamer1\nAAA11", 'from' => 'noreply@steampowered.com.evil.test']],
     'older than 15 minutes' => [['text' => "gamer1\nAAA11", 'date' => now()->subMinutes(16)]],
 ]);
 
@@ -68,10 +47,10 @@ test('the customer gets the code once per wait time', function () {
     fakeMailbox([['text' => "gamer1\n\nAAA11\n"]]);
     $store = makeStore();
     $key = makeKey($store, ['refresh_get_time' => 1], makeAccount($store, ['username' => 'gamer1']));
-    $form = ['code' => $key->use_key, 'slot_id' => $key->slots()->sole()->id];
+    $form = ['code' => $key->use_key, 'slot_id' => $key->slots()->sole()->id, 'login' => 'main', 'type' => 'email'];
 
-    $this->postJson('/customer/get-steam-guard', $form)->assertOk()->assertJson(['code' => 'AAA11', 'remaining_seconds' => 3600]);
-    $this->postJson('/customer/get-steam-guard', $form)->assertTooManyRequests()->assertJsonMissingPath('code');
+    $this->postJson('/customer/get-code', $form)->assertOk()->assertJson(['code' => 'AAA11', 'remaining_seconds' => 3600]);
+    $this->postJson('/customer/get-code', $form)->assertTooManyRequests()->assertJsonMissingPath('code');
 });
 
 test('no code in the mailbox does not start the wait time', function () {
@@ -80,7 +59,7 @@ test('no code in the mailbox does not start the wait time', function () {
     $key = makeKey($store, ['refresh_get_time' => 1], makeAccount($store));
 
     $this->withHeaders(apiHeaders($store))->postJson('/api/get-guard-code', ['use_key' => $key->use_key])->assertNotFound();
-    expect($key->slots()->sole()->secondsUntilGuardCode())->toBe(0);
+    expect($key->slots()->sole()->secondsUntilCode('main', 'email'))->toBe(0);
 });
 
 test('accounts that share a mailbox get their own code', function () {
@@ -89,5 +68,5 @@ test('accounts that share a mailbox get their own code', function () {
     fakeMailbox([['text' => "Hello nova@old.test,\n\nCCC33\n"], ['text' => "Hello NOVA1,\n\nAAA11\n"], ['text' => "Hello nova10,\n\nBBB22\n"]]);
 
     expect($store->mailboxes()->count())->toBe(1)
-        ->and($accounts->map(fn ($account) => app(SteamGuardService::class)->latestCode($account))->all())->toBe(['AAA11', 'BBB22', 'CCC33']);
+        ->and($accounts->map(fn ($account) => app(LoginMailService::class)->latestCode($account))->all())->toBe(['AAA11', 'BBB22', 'CCC33']);
 });

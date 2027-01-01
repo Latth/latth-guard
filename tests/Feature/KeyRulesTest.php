@@ -67,25 +67,27 @@ test('a used slot can be moved to another account and an empty one filled', func
     $third = makeAccount($this->parent);
     $key = makeKey($this->parent, ['max_accounts' => 2, 'refresh_get_time' => 5], $this->account);
     $slot = $key->slots()->sole();
-    $slot->update(['last_code_get' => now()]);
+    takeCode($slot);
     $this->actingAs($this->parent);
 
     $this->put("/store/keys/update-game/{$key->id}", ['slot_id' => $slot->id, 'account_id' => $second->id])->assertSessionHas('success');
     expect($slot->fresh()->account_id)->toBe($second->id)
         ->and($slot->fresh()->used_game)->toBe($second->title)
-        ->and($slot->fresh()->secondsUntilGuardCode())->toBe(0);
+        ->and($slot->fresh()->secondsUntilCode('main', 'email'))->toBe(0);
 
     $this->put("/store/keys/update-game/{$key->id}", ['account_id' => $second->id])->assertSessionHas('error');
     $this->put("/store/keys/update-game/{$key->id}", ['account_id' => $third->id])->assertSessionHas('success');
     $this->put("/store/keys/update-game/{$key->id}", ['account_id' => $this->account->id])->assertSessionHas('error');
-    $this->put("/store/keys/update-max-accounts/{$key->id}", ['max_accounts' => 1])->assertSessionHasErrors('max_accounts');
+    $this->put("/store/keys/update-limits/{$key->id}", ['max_accounts' => 1])->assertSessionHasErrors('max_accounts');
 
     expect($key->slots()->pluck('account_id')->all())->toBe([$second->id, $third->id]);
 });
 
 test('a key can be disabled, enabled and have its wait time reset', function () {
     $key = makeKey($this->parent, ['refresh_get_time' => 5], $this->account);
-    $key->slots()->update(['last_code_get' => now(), 'rockstar_last_used' => now()]);
+    takeCode($key->slots()->sole());
+    takeCode($key->slots()->sole(), 'linked', 'totp', null);
+    expect($key->slots()->sole()->longestWait())->toBeGreaterThan(0);
     $this->actingAs($this->parent);
 
     $this->post("/store/keys/{$key->id}/toggle");
@@ -94,7 +96,7 @@ test('a key can be disabled, enabled and have its wait time reset', function () 
     expect($key->fresh()->isUsable())->toBeTrue();
 
     $this->post("/store/refresh-code/{$key->id}");
-    expect($key->slots()->sole()->secondsUntilGuardCode())->toBe(0)->and($key->slots()->sole()->secondsUntilRockstarCode())->toBe(0);
+    expect($key->slots()->sole()->longestWait())->toBe(0)->and($key->slots()->sole()->codesTaken('main'))->toBe(0);
 });
 
 test('the lifetime of a key starts when the customer first sees the account', function () {
@@ -160,7 +162,7 @@ test('a dealer sees no edit link for its parent\'s account', function () {
 
 test('too long or wrong account fields are rejected without keeping the password in the session', function () {
     $this->actingAs($this->parent)->post('/store/accounts/store-account', [
-        'title' => str_repeat('a', 256), 'username' => 'u', 'steam_password' => 'top-secret', 'otp_type' => 'none', 'platform_name' => 'UNKNOWN', 'custom_cover_url' => 'javascript:alert(1)',
+        'title' => str_repeat('a', 256), 'username' => 'u', 'steam_password' => 'top-secret', 'email_code' => '0', 'platform_name' => 'UNKNOWN', 'custom_cover_url' => 'javascript:alert(1)',
     ])->assertSessionHasErrors(['title', 'platform_name', 'custom_cover_url']);
 
     expect(json_encode(session()->all()))->not->toContain('top-secret');

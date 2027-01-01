@@ -51,17 +51,17 @@ Use port 465 with `MAIL_SCHEME=smtps` if your provider asks for it. If a mail do
 | `GUARD_LOGIN_CODE_MINUTES` | `3` | How long a login code works |
 | `SESSION_LIFETIME` | `120` | Minutes without activity before the panel logs out |
 
-## Steam Guard mailboxes
+## Login code mailboxes
 
-For accounts with "Code sent by email", the application opens the account's mailbox over IMAP and reads the newest Steam Guard mail. IMAP must be turned on at the mail provider.
+For accounts with "Code sent by email", the application opens the account's mailbox over IMAP and reads the newest code mail of Steam, Rockstar, EA, Ubisoft or Epic Games. IMAP must be turned on at the mail provider.
 
-A store saves a mailbox once, under **Accounts > Mailboxes** or while it adds an account, and picks it for other accounts. Many accounts can share one mailbox: a mail is used only when it names the username of the account.
+A store saves a mailbox once, under **Accounts > Mailboxes** or while it adds an account, and picks it for other accounts. Many accounts can share one mailbox. A Steam mail is used only when it names the username of the account; the others only when they are sent to the email address of the account. So write that address in the account form, and forward the mails only in a way that keeps the original recipient.
 
 | Setting | Default | What it does |
 |---|---|---|
 | `GUARD_MICROSOFT_CLIENT_ID` | empty | Turns on Outlook, Hotmail and Microsoft 365 mailboxes, see [below](#outlook-and-hotmail) |
 | `GUARD_IMAP_HOSTS` | empty | Extra mail servers, used before the built-in list: `example.com=imap.example.com,foo.net=mail.foo.net` |
-| `GUARD_MAILBOX_WINDOW_MINUTES` | `15` | Older mails are ignored |
+| `GUARD_MAILBOX_WINDOW_MINUTES` | `15` | Older mails are ignored. Ubisoft codes expire after 4 minutes, so never older than that |
 | `GUARD_MAILBOX_TIMEOUT` | `20` | Seconds to wait for the mail server |
 | `GUARD_MAILBOX_VALIDATE_CERT` | `true` | Turn off only for your own server with a self-signed certificate |
 

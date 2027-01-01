@@ -16,8 +16,8 @@
                     <div class="flex min-w-0 flex-[1_1_240px] flex-col items-start gap-1.5">
                         <strong class="max-w-full [overflow-wrap:anywhere]">{{ $mailbox->email }}</strong>
                         <div class="flex flex-wrap items-center gap-2.5 text-[14.5px] text-muted">
-                            @if($mailbox->accounts_count)
-                                <a href="{{ route('store.accounts', ['search' => $mailbox->email]) }}" class="link">{{ trans_choice(':count account|:count accounts', $mailbox->accounts_count) }}</a>
+                            @if($mailbox->accountTotal())
+                                <a href="{{ route('store.accounts', ['search' => $mailbox->email]) }}" class="link">{{ trans_choice(':count account|:count accounts', $mailbox->accountTotal()) }}</a>
                             @else
                                 {{ __('Not used yet') }}
                             @endif
@@ -27,7 +27,7 @@
                     </div>
                     <span class="inline-flex gap-2">
                         <a href="{{ route('store.mailboxes.edit', $mailbox) }}" class="icon-btn" aria-label="{{ __('Edit :name', ['name' => $mailbox->email]) }}" title="{{ __('Edit') }}"><x-icon name="edit" /></a>
-                        <x-delete-button :action="route('store.mailboxes.delete', $mailbox)" :label="__('Delete :name', ['name' => $mailbox->email])" :confirm="$mailbox->accounts_count ? trans_choice('Delete :name? :count account gets no codes by email until you pick another mailbox.|Delete :name? :count accounts get no codes by email until you pick another mailbox.', $mailbox->accounts_count, ['name' => $mailbox->email]) : __('Delete :name?', ['name' => $mailbox->email])" />
+                        <x-delete-button :action="route('store.mailboxes.delete', $mailbox)" :label="__('Delete :name', ['name' => $mailbox->email])" :confirm="$mailbox->accountTotal() ? trans_choice('Delete :name? :count account gets no codes by email until you pick another mailbox.|Delete :name? :count accounts get no codes by email until you pick another mailbox.', $mailbox->accountTotal(), ['name' => $mailbox->email]) : __('Delete :name?', ['name' => $mailbox->email])" />
                     </span>
                 </div>
             @empty

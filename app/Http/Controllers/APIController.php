@@ -21,10 +21,10 @@ class APIController extends Controller
 
         return response()->json([
             'store' => $store->only(['id', 'slug', 'store_name']),
-            'accounts' => $store->sellableAccounts()->map(fn ($account) => [
+            'accounts' => $store->sellableAccounts()->load('linkedLogin')->map(fn ($account) => [
                 'id' => $account->id,
                 'title' => $account->title,
-                'otp_type' => $account->otp_type,
+                'otp_type' => $account->codeSummary()['otp_type'],
                 'app_id' => $account->steam_app_id,
             ]),
         ]);
@@ -36,6 +36,7 @@ class APIController extends Controller
             'account_id' => 'required|integer',
             'end_date' => 'nullable|integer|min:1|max:36500',
             'refresh_get_time' => 'nullable|integer|min:0|max:8760',
+            'max_codes' => 'nullable|integer|min:1|max:10000',
             'prefix' => 'nullable|string|max:20|regex:/^[A-Za-z0-9_-]+$/',
         ]);
         $store = $this->store($request);
@@ -59,12 +60,13 @@ class APIController extends Controller
     /** Mağazanın herkese açık oyunları. */
     public function getGames(Request $request)
     {
-        $games = $this->store($request)->sellableAccounts()
+        $games = $this->store($request)->sellableAccounts()->load('linkedLogin')
             ->filter(fn ($account) => $account->show_for_all)
             ->values()
-            ->map(fn ($account) => $account->only([
-                'id', 'title', 'steam_app_id', 'custom_cover_url', 'platform_name', 'otp_type', 'has_rockstar',
-            ]));
+            ->map(fn ($account) => [
+                ...$account->only(['id', 'title', 'steam_app_id', 'custom_cover_url', 'platform_name']),
+                ...$account->codeSummary(),
+            ]);
 
         return response()->json(['games' => $games]);
     }
@@ -93,21 +95,45 @@ class APIController extends Controller
             'store' => [...$key->store->only(['slug', 'store_name']), 'img_url' => $key->store->logoUrl()],
             'account' => $slot?->account->toApiResponse(),
             'key' => [
-                ...$key->only(['use_key', 'first_use', 'end_date', 'refresh_get_time', 'max_accounts']),
+                ...$key->only(['use_key', 'first_use', 'end_date', 'refresh_get_time', 'max_codes', 'max_accounts']),
                 'used_game' => $slot?->used_game,
                 'games' => $key->slots->whereNotNull('account_id')->values()->map->only(['account_id', 'used_game']),
             ],
         ]);
     }
 
+    /** login ve type verilmezse ana girişin ilk kodu. */
+    public function getCode(Request $request)
+    {
+        $request->validate(['login' => 'nullable|in:main,linked', 'type' => 'nullable|in:email,totp']);
+        $slot = $this->requireSlot($request);
+        $login = $request->input('login') ?? 'main';
+        $type = $request->input('type') ?? $slot->account->logins()->get($login)?->codeTypes()[0] ?? 'email';
+
+        return response()->json([
+            'code' => $this->codes->code($slot, $login, $type, $request->ip()),
+            'login' => $login,
+            'type' => $type,
+            'codes_left' => $slot->codesLeft($login),
+        ]);
+    }
+
+    // Aşağıdaki ikisi giriş seçtirmez: bu kodu veren ilk girişi kullanır
     public function getGuardCode(Request $request)
     {
-        return response()->json(['code' => $this->codes->steamGuardCode($this->requireSlot($request), $request->ip())]);
+        return $this->firstCode($request, 'email');
     }
 
     public function get2FACode(Request $request)
     {
-        return response()->json(['code' => $this->codes->rockstarCode($this->requireSlot($request), $request->ip())]);
+        return $this->firstCode($request, 'totp');
+    }
+
+    private function firstCode(Request $request, string $type)
+    {
+        $slot = $this->requireSlot($request);
+
+        return response()->json(['code' => $this->codes->code($slot, $slot->account->loginWithCode($type), $type, $request->ip())]);
     }
 
     private function store(Request $request): Store

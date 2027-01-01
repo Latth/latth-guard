@@ -72,7 +72,7 @@
             <x-heading>{{ __('Recent activity') }}</x-heading>
             <a href="{{ route('store.codes') }}" class="link inline-flex min-h-11 items-center font-[650]">{{ __('All keys') }}</a>
         </div>
-        @if($recentSlots->isEmpty())
+        @if($recentCodes->isEmpty())
             <x-empty :title="__('No codes requested yet')">{{ __('When a customer gets a code, you see it here.') }}</x-empty>
         @else
             <div class="table-wrap">
@@ -80,13 +80,18 @@
                     <caption class="sr-only">{{ __('Recent activity') }}</caption>
                     <thead><tr><th scope="col">{{ __('Key') }}</th><th scope="col">{{ __('Game') }}</th><th scope="col">{{ __('Date') }}</th><th scope="col">{{ __('Status') }}</th><th scope="col" class="end">{{ __('Last code') }}</th></tr></thead>
                     <tbody>
-                        @foreach($recentSlots as $slot)
+                        @foreach($recentCodes as $code)
+                            @php
+                                $slot = $code->slot;
+                                // İki girişli oyunda kodun hangisine ait olduğu yazılır
+                                $login = $slot->account?->linkedLogin ? $slot->account->logins()->get($code->login) : null;
+                            @endphp
                             <tr>
                                 <th scope="row"><a href="{{ route('store.codes.edit', $slot->licenseKey) }}"><x-key-text :value="$slot->licenseKey->use_key" /></a></th>
-                                <td class="wide"><x-game :account="$slot->account" :title="$slot->used_game" /></td>
-                                <td class="text-[14.5px] text-muted">{{ Format::ago(max($slot->last_code_get, $slot->rockstar_last_used)) }}</td>
+                                <td class="wide"><x-game :account="$slot->account" :title="$slot->used_game" :sub="$login?->serviceName()" /></td>
+                                <td class="text-[14.5px] text-muted">{{ Format::ago($code->taken_at) }}</td>
                                 <td><x-key-status :key="$slot->licenseKey" /></td>
-                                <td class="end font-mono text-sm">{{ $slot->last_code ?? '2FA' }}</td>
+                                <td class="end font-mono text-sm">{{ $code->code ?? '2FA' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

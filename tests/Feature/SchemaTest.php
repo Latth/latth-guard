@@ -35,7 +35,7 @@ test('seeding twice creates no duplicates', function () {
     $counts = [Platform::count(), PredefinedEvent::count()];
     $this->seed();
 
-    expect([Platform::count(), PredefinedEvent::count()])->toBe($counts)->and($counts)->toBe([5, 5]);
+    expect([Platform::count(), PredefinedEvent::count()])->toBe($counts)->and($counts)->toBe([7, 5]);
 });
 
 test('deleting a store removes its records and frees its dealers', function () {

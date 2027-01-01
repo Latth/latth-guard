@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\KeySlot;
+use App\Models\LoginCode;
 use App\Models\Notification;
 use App\Models\Store;
 use App\Services\MicrosoftMailService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 class DashboardController extends Controller
@@ -32,28 +32,21 @@ class DashboardController extends Controller
             'totalCodes' => $totalCodes,
             'totalUsedCodes' => $totalUsedCodes,
             'percentageUsedCodes' => $totalCodes > 0 ? $totalUsedCodes / $totalCodes * 100 : 0,
-            'codesTakenToday' => $this->slotsWithCode($store, today())->count(),
-            'last24Hours' => $this->slotsWithCode($store, now()->subDay())->count(),
+            'codesTakenToday' => $this->codes($store)->where('taken_at', '>=', today())->count(),
+            'last24Hours' => $this->codes($store)->where('taken_at', '>=', now()->subDay())->count(),
             'totalAccounts' => $accounts->count(),
             'hiddenAccounts' => $hiddenAccounts,
             'topGames' => $topGames,
             'notices' => Notification::where('status', 1)->latest()->take(3)->get(),
             'suggestions' => $this->suggestions($topGames, $hiddenAccounts),
-            'recentSlots' => $this->slotsWithCode($store)
-                ->with(['licenseKey', 'account'])
-                ->orderByRaw('COALESCE(last_code_get, rockstar_last_used) DESC')
-                ->take(10)
-                ->get(),
+            'recentCodes' => $this->codes($store)->with(['slot.licenseKey', 'slot.account.linkedLogin'])->latest('taken_at')->take(10)->get(),
         ]);
     }
 
-    /** Kod alınmış slotlar; $since verilirse o andan beri. */
-    private function slotsWithCode(Store $store, ?Carbon $since = null): Builder
+    /** Mağazanın anahtarlarıyla alınan kodlar. */
+    private function codes(Store $store): Builder
     {
-        $since ??= Carbon::createFromTimestamp(0);
-
-        return KeySlot::whereHas('licenseKey', fn ($query) => $query->where('store_id', $store->id))
-            ->where(fn ($query) => $query->where('last_code_get', '>=', $since)->orWhere('rockstar_last_used', '>=', $since));
+        return LoginCode::whereRelation('slot.licenseKey', 'store_id', $store->id);
     }
 
     /** Satış: müşterinin kullanmaya başladığı anahtara bağlı oyun. */

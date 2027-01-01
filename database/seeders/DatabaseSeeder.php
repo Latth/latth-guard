@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (['steam' => 'Steam', 'rockstar' => 'Rockstar', 'epic' => 'Epic Games', 'xbox' => 'Xbox', 'playstation' => 'PlayStation'] as $slug => $name) {
+        foreach (['steam' => 'Steam', 'rockstar' => 'Rockstar', 'ea' => 'EA App', 'ubisoft' => 'Ubisoft Connect', 'epic' => 'Epic Games', 'xbox' => 'Xbox', 'playstation' => 'PlayStation'] as $slug => $name) {
             Platform::firstOrCreate(['slug' => $slug], ['name' => $name]);
         }
 

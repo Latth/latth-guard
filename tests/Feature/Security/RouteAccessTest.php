@@ -22,7 +22,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 function victimStore(): array
 {
     $store = makeStore(['superadmin' => true, 'admin_email' => 'victim-mail@example.test', 'ref_code' => 'VICTIMREF']);
-    $account = makeAccount($store, ['username' => 'victim_user', 'steam_password' => 'victim-pass', 'password' => 'victim-mailpass', 'notes' => 'victim-note', 'rockstar_secret' => 'VICTIMSECRET2345']);
+    $account = makeAccount($store, ['username' => 'victim_user', 'steam_password' => 'victim-pass', 'password' => 'victim-mailpass', 'notes' => 'victim-note', 'totp_secret' => 'VICTIMSECRET2345']);
+    makeLinkedLogin($account, ['username' => 'victim-second@example.test', 'password' => 'victim-secondpass', 'totp_secret' => 'VICTIMSECRET2345']);
     $customer = Customer::create(['name' => 'v', 'username' => 'victim_customer', 'password' => 'secret123']);
     $key = makeKey($store, ['use_key' => 'VICTIM-KEY', 'customer_id' => $customer->id, 'max_accounts' => 3], $account);
 
@@ -93,7 +94,7 @@ test('no route gives a stranger data or control over another store', function (s
 
         // GET değerleri adrese, oradan da yönlendirmelere geçer; aranan gizli değerler burada verilmez
         $input = $route->methods()[0] === 'GET' ? ['account' => $parameters['account'], 'edit' => $parameters['notification'], 'search' => 'v'] : [
-            'title' => 'hacked', 'username' => 'hacked', 'otp_type' => 'none', 'content' => 'hacked', 'name' => 'hacked',
+            'title' => 'hacked', 'username' => 'hacked', 'email_code' => '0', 'content' => 'hacked', 'name' => 'hacked',
             'account_id' => $parameters['account'], 'max_accounts' => 9, 'max_keys' => 9, 'max_generate' => 9, 'quantity' => 1,
             'tier' => 'gold', 'min_tier' => 'gold', 'action' => 'enable_all', 'custom_domain' => 'evil.example.test',
             'code' => 'WRONG', 'use_key' => 'VICTIM-KEY', 'slot_id' => 1, 'prefix' => 'X', 'superadmin' => 1, 'store_id' => $victim->id, 'mailbox_id' => $parameters['mailbox'], 'email' => 'hacked@example.test', 'password' => 'hacked',
@@ -105,7 +106,7 @@ test('no route gives a stranger data or control over another store', function (s
 
         $content = $response->baseResponse instanceof StreamedResponse ? $response->streamedContent() : (string) $response->baseResponse->getContent();
 
-        foreach (['victim_user', 'victim-pass', 'victim-mailpass', 'victim-note', 'VICTIMSECRET', 'VICTIM-KEY', 'victim-mail@', 'victim-dealer@', 'victim-report', 'VICTIMREF', 'victim_customer', 'victim-api'] as $secret) {
+        foreach (['victim_user', 'victim-pass', 'victim-mailpass', 'victim-note', 'victim-second', 'VICTIMSECRET', 'VICTIM-KEY', 'victim-mail@', 'victim-dealer@', 'victim-report', 'VICTIMREF', 'victim_customer', 'victim-api'] as $secret) {
             expect(str_contains($content, $secret))->toBeFalse("{$name} shows {$secret}");
         }
 
@@ -124,8 +125,8 @@ test('user input never becomes part of an sql statement', function () {
     $customer = Customer::find($parameters['customer']);
     $headers = $this->transformHeadersToServerVars(apiHeaders($store));
     $payload = "zap' AND '1'='1' -- ";
-    $fields = ['mailbox_id', 'store_name', 'slug', 'contact_email', 'contact_whatsapp', 'contact_discord', 'contact_website', 'title', 'username', 'steam_password', 'email', 'password', 'password_confirmation', 'notes', 'search', 'status', 'ref', 'ref_code', 'code', 'use_key', 'account_id', 'slot_id', 'prefix', 'content', 'name', 'custom_domain', 'reviewer_name', 'review_text', 'store_name', 'admin_email', 'message', 'otp_code', 'description', 'contact', 'purchase_source', 'platform_name', 'tier'];
-    $valid = ['store_name' => 's', 'slug' => 'new-slug', 'title' => 't', 'username' => 'u', 'otp_type' => 'none', 'content' => 'c', 'name' => 'n', 'account_id' => $parameters['account'], 'use_key' => 'VICTIM-KEY', 'code' => 'VICTIM-KEY', 'slot_id' => 1, 'quantity' => 1, 'ref_code' => 'VICTIMREF', 'store_name' => 's', 'admin_email' => 'a@example.test', 'password' => 'secret123', 'password_confirmation' => 'secret123', 'urgency' => 1, 'description' => 'd', 'reviewer_name' => 'r', 'rating' => 5, 'review_text' => 'r', 'otp_code' => '123456'];
+    $fields = ['mailbox_id', 'login', 'type', 'app', 'max_codes', 'linked_platform_name', 'linked_username', 'linked_mailbox_id', 'linked_steam_password', 'linked_email', 'linked_totp_secret', 'store_name', 'slug', 'contact_email', 'contact_whatsapp', 'contact_discord', 'contact_website', 'title', 'username', 'steam_password', 'email', 'password', 'password_confirmation', 'notes', 'search', 'status', 'ref', 'ref_code', 'code', 'use_key', 'account_id', 'slot_id', 'prefix', 'content', 'name', 'custom_domain', 'reviewer_name', 'review_text', 'store_name', 'admin_email', 'message', 'otp_code', 'description', 'contact', 'purchase_source', 'platform_name', 'tier'];
+    $valid = ['store_name' => 's', 'slug' => 'new-slug', 'title' => 't', 'username' => 'u', 'email_code' => '0', 'has_linked' => '1', 'linked_platform_name' => 'Rockstar', 'linked_username' => 'l', 'login' => 'main', 'type' => 'totp', 'content' => 'c', 'name' => 'n', 'account_id' => $parameters['account'], 'use_key' => 'VICTIM-KEY', 'code' => 'VICTIM-KEY', 'slot_id' => 1, 'quantity' => 1, 'ref_code' => 'VICTIMREF', 'store_name' => 's', 'admin_email' => 'a@example.test', 'password' => 'secret123', 'password_confirmation' => 'secret123', 'urgency' => 1, 'description' => 'd', 'reviewer_name' => 'r', 'rating' => 5, 'review_text' => 'r', 'otp_code' => '123456'];
     $statements = [];
     DB::listen(function ($query) use (&$statements) {
         $statements[$query->sql] = true;

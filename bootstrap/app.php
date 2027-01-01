@@ -47,7 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*') || $request->expectsJson());
 
         // Form hatasında hesap şifreleri oturuma yazılmaz
-        $exceptions->dontFlash(['steam_password', 'rockstar_secret']);
+        $exceptions->dontFlash(['steam_password', 'totp_secret', 'linked_steam_password', 'linked_password', 'linked_totp_secret']);
 
         // Anahtar kuralları hata değildir; loglanmaz, kullanıcıya gösterilir
         $exceptions->dontReport(KeyException::class);

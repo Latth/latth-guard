@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\LoginService;
 use App\Exceptions\KeyException;
 use App\Models\KeySlot;
 use App\Models\LicenseKey;
+use App\Models\Platform;
 use App\Services\CodeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -12,23 +14,18 @@ use Throwable;
 
 class GuardController extends Controller
 {
-    public function getSteamGuard(Request $request, CodeService $codes)
+    /** Müşteri sayfasındaki kod düğmesi. */
+    public function getCode(Request $request, CodeService $codes)
     {
         $slot = $this->findSlot($request);
+        ['login' => $login, 'type' => $type] = $request->validate(['login' => 'required|in:main,linked', 'type' => 'required|in:email,totp']);
+        $code = $codes->code($slot, $login, $type, $request->ip());
 
-        return $this->codeResponse($codes->steamGuardCode($slot, $request->ip()), $slot->refresh()->secondsUntilGuardCode());
-    }
-
-    public function getRockstarCode(Request $request, CodeService $codes)
-    {
-        $slot = $this->findSlot($request);
-
-        return $this->codeResponse($codes->rockstarCode($slot, $request->ip()), $slot->refresh()->secondsUntilRockstarCode());
-    }
-
-    private function codeResponse(string $code, int $remainingSeconds)
-    {
-        return response()->json(['code' => $code, 'remaining_seconds' => $remainingSeconds]);
+        return response()->json([
+            'code' => $code,
+            'remaining_seconds' => $slot->secondsUntilCode($login, $type),
+            'codes_left' => $slot->codesLeft($login),
+        ]);
     }
 
     /** Hesap ekleme formundaki Steam oyun araması. */
@@ -55,6 +52,25 @@ class GuardController extends Controller
         $covers = $this->steamCovers(array_column($items, 'id'));
 
         return response()->json(['items' => array_map(fn ($item) => [...$item, 'cover' => $covers[$item['id']] ?? null], $items)]);
+    }
+
+    /** Steam oyunun ek bir hesap istediğini yazıyorsa o hesabın platformu; hesap formunda önerilir. */
+    public function steamLogin(Request $request)
+    {
+        $appId = $request->integer('app');
+
+        try {
+            $game = Http::timeout(10)->get('https://store.steampowered.com/api/appdetails', ['appids' => $appId, 'filters' => 'basic', 'l' => 'english'])
+                ->throw()->json("{$appId}.data") ?? [];
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        $service = LoginService::fromSteamNotice(($game['ext_user_account_notice'] ?? '').' '.($game['drm_notice'] ?? ''));
+
+        return response()->json([
+            'platform' => $service ? Platform::where('active', true)->pluck('name')->first(fn (string $name) => LoginService::forPlatform($name) === $service) : null,
+        ]);
     }
 
     /** Yeni oyunların kapağı tahmin edilemeyen bir adreste durur; adresi Steam'den öğrenilir. */

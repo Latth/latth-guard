@@ -1,12 +1,18 @@
-/** Hesap formu: Steam'de oyun arama, kapak önizleme, posta kutusu seçimi ve QR'dan 2FA gizli anahtarı okuma. */
-export default ({ searchUrl, title, appId, cover, mailbox, secret }) => ({
+/**
+ * Hesap formu: Steam'de oyun arama, kapak önizleme, posta kutusu seçimi ve QR'dan 2FA gizli anahtarı okuma.
+ * main ve linked, formdaki iki girişin alanlarıdır.
+ */
+export default ({ searchUrl, loginUrl, title, appId, cover, main, linked, hasLinked, services, ambiguous, mailboxes }) => ({
     title,
     appId,
     cover,
-    mailbox,
-    secret,
+    main,
+    linked,
+    hasLinked,
+    services, // kodu e-postadan okunabilen platformlar
+    ambiguous, // kodu hesap çalmaya da yarayabilen platformlar
+    suggestion: '',
     results: [],
-    qrStatus: '',
     request: null,
     filledCover: '',
 
@@ -45,14 +51,38 @@ export default ({ searchUrl, title, appId, cover, mailbox, secret }) => ({
             if (this.appId === String(game.id) && !this.cover && game.cover) this.cover = this.filledCover = game.cover;
         };
         image.src = this.preview;
+        this.suggestLogin(this.appId);
     },
 
-    async readQr(event, messages) {
+    /** Steam oyun için ek bir hesap gerektiğini yazıyorsa ikinci girişi açar. */
+    async suggestLogin(appId) {
+        // Önceki oyun için kendiliğinden açılmış bölüm kalmasın
+        if (this.suggestion && !this.linked.username) this.hasLinked = false;
+        this.suggestion = '';
+
+        try {
+            const { platform } = await (await fetch(`${loginUrl}?app=${appId}`)).json();
+
+            if (!platform || this.appId !== appId || this.linked.username || services[this.main.platform] !== 'steam') return;
+
+            this.linked.platform = this.suggestion = platform;
+            this.hasLinked = true;
+        } catch {
+            // Öneri isteğe bağlıdır; ikinci giriş elle açılabilir
+        }
+    },
+
+    /** Giriş e-postası kayıtlı bir kutuysa kod da oraya geliyordur. */
+    matchMailbox(login) {
+        login.mailbox ||= Object.keys(mailboxes).find((id) => mailboxes[id] === login.username.trim().toLowerCase()) ?? '';
+    },
+
+    async readQr(event, login, messages) {
         const file = event.target.files[0];
         event.target.value = '';
         if (!file) return;
 
-        this.qrStatus = messages.failed;
+        login.qrStatus = messages.failed;
 
         try {
             const { default: jsQR } = await import('jsqr');
@@ -65,8 +95,8 @@ export default ({ searchUrl, title, appId, cover, mailbox, secret }) => ({
 
             if (!text) return;
 
-            this.secret = text.startsWith('otpauth://') ? (new URL(text).searchParams.get('secret') ?? '') : text;
-            this.qrStatus = this.secret ? messages.done : messages.failed;
+            login.secret = text.startsWith('otpauth://') ? (new URL(text).searchParams.get('secret') ?? '') : text;
+            login.qrStatus = login.secret ? messages.done : messages.failed;
         } catch {
             // qrStatus zaten hata mesajını gösteriyor
         }

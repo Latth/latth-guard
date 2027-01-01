@@ -20,6 +20,7 @@ class LicenseKey extends Model
         'max_accounts',
         'end_date',
         'refresh_get_time',
+        'max_codes',
         'first_use',
         'last_ip',
     ];
@@ -36,6 +37,7 @@ class LicenseKey extends Model
         'max_accounts' => 'integer',
         'end_date' => 'integer',
         'refresh_get_time' => 'integer',
+        'max_codes' => 'integer',
         'first_use' => 'datetime',
     ];
 
@@ -115,6 +117,6 @@ class LicenseKey extends Model
 
     public function lastUsedAt(): ?Carbon
     {
-        return $this->slots->flatMap(fn (KeySlot $slot) => [$slot->last_code_get, $slot->rockstar_last_used])->filter()->max();
+        return $this->slots->flatMap->codes->max('taken_at');
     }
 }

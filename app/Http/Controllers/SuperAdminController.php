@@ -8,8 +8,9 @@ use App\Http\Requests\StoreDomainRequest;
 use App\Models\Account;
 use App\Models\Customer;
 use App\Models\DealerApplication;
-use App\Models\KeySlot;
 use App\Models\LicenseKey;
+use App\Models\LinkedLogin;
+use App\Models\LoginCode;
 use App\Models\Notification;
 use App\Models\Platform;
 use App\Models\Store;
@@ -28,7 +29,7 @@ class SuperAdminController extends Controller
             'totalAccounts' => Account::count(),
             'totalKeys' => $totalKeys,
             'usedPercent' => $totalKeys > 0 ? round(LicenseKey::whereNotNull('first_use')->count() / $totalKeys * 100) : 0,
-            'codesToday' => KeySlot::where('last_code_get', '>=', today())->orWhere('rockstar_last_used', '>=', today())->count(),
+            'codesToday' => LoginCode::where('taken_at', '>=', today())->count(),
             'notifications' => Notification::where('status', 1)->latest()->take(3)->get(),
             'applications' => DealerApplication::where('invited_by_store_id', $request->user()->id)->where('status', 'pending')->latest('id')->get(),
         ]);
@@ -155,7 +156,8 @@ class SuperAdminController extends Controller
     {
         return view('pages.superadmin.platforms', [
             'platforms' => Platform::orderBy('name')->get(),
-            'accountCounts' => Account::selectRaw('platform_name, COUNT(*) as total')->groupBy('platform_name')->pluck('total', 'platform_name'),
+            // İkinci girişler de sayılır: kullanılan bir platform boş görünmesin
+            'accountCounts' => Account::pluck('platform_name')->concat(LinkedLogin::pluck('platform_name'))->countBy(),
         ]);
     }
 

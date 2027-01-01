@@ -42,7 +42,7 @@ return [
     ],
 
     'mailbox' => [
-        // Steam Guard kodu aranırken bakılan süre
+        // Giriş kodu aranırken bakılan süre; Ubisoft kodu 4 dakikada geçersiz olduğu için ona daha kısa bakılır
         'window_minutes' => max(1, (int) env('GUARD_MAILBOX_WINDOW_MINUTES', 15)),
 
         'timeout' => max(5, (int) env('GUARD_MAILBOX_TIMEOUT', 20)),

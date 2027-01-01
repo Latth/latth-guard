@@ -10,16 +10,30 @@
 
 @section('content')
     @php
+        // Formdaki iki giriş; hatadan dönünce yazılanlar kalır
+        $state = fn (string $prefix, $login, string $platform) => [
+            'platform' => old($prefix.'platform_name', $login?->platform_name) ?? $platform,
+            'username' => old($prefix.'username', $login?->username) ?? '',
+            'emailCode' => (bool) old($prefix.'email_code', $login?->email_code),
+            'mailbox' => (string) old($prefix.'mailbox_id', $login?->mailbox_id ?? ($login?->exists || $mailboxes ? '' : 'new')),
+            'totpCode' => (bool) old($prefix.'totp_code', $login?->totp_code),
+            'secret' => old($prefix.'totp_secret', $login?->totp_secret) ?? '',
+            'qrStatus' => '',
+        ];
         $options = [
             'searchUrl' => route('api.steam-search'),
+            'loginUrl' => route('api.steam-login'),
             'title' => old('title', $account->title) ?? '',
             'appId' => old('steam_app_id', $account->steam_app_id) ?? '',
             'cover' => old('custom_cover_url', $account->custom_cover_url) ?? '',
-            'mailbox' => (string) old('mailbox_id', $account->mailbox_id ?? ($account->exists || $mailboxes ? '' : 'new')),
-            'secret' => old('rockstar_secret', $account->rockstar_secret) ?? '',
+            'main' => $state('', $account, in_array('Steam', $platforms, true) ? 'Steam' : ''),
+            'linked' => $state('linked_', $account->linkedLogin, ''),
+            'hasLinked' => (bool) old('has_linked', $account->linkedLogin !== null),
+            'services' => (object) $services->all(),
+            'ambiguous' => $services->filter->isAmbiguous()->keys(),
+            'mailboxes' => (object) $mailboxes,
         ];
         $qrMessages = ['done' => __('The key was read from the QR code.'), 'failed' => __('No QR code was found in the picture.')];
-        $platformNames = $platforms->pluck('name')->push($account->platform_name)->filter()->unique();
     @endphp
 
     <div x-data="accountForm({{ Js::from($options) }})" class="grid items-start gap-10 xl:grid-cols-[1fr_230px]">
@@ -38,53 +52,27 @@
                             </template>
                         </ul>
                     </div>
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <x-field :label="__('Platform')" name="platform_name" :value="$account->platform_name" :options="$platformNames->combine($platformNames)" />
-                        <x-field :label="__('Steam app ID')" name="steam_app_id" mono maxlength="20" x-model="appId" :hint="__('Used for the cover.')" />
-                    </div>
+                    <x-field :label="__('Steam app ID')" name="steam_app_id" mono maxlength="20" x-model="appId" :hint="__('Used for the cover.')" />
                     <x-field :label="__('Custom cover address')" name="custom_cover_url" maxlength="500" placeholder="https://" x-model="cover" :hint="__('Leave it empty to use the Steam cover. Pictures and short videos work.')" />
                 </div>
             </section>
 
             <section class="form-section">
-                <x-heading size="text-[19px]" :sub="__('Passwords are encrypted in the database.')">{{ __('Sign-in details') }}</x-heading>
-                <div class="grid min-w-0 gap-4 sm:grid-cols-2">
-                    <x-field :label="__('Username')" name="username" :value="$account->username" mono required maxlength="255" autocomplete="off" autocapitalize="none" />
-                    <x-field :label="__('Platform password')" name="steam_password" type="password" :value="$account->steam_password" maxlength="255" autocomplete="new-password" />
-                </div>
-            </section>
-
-            <section class="form-section">
-                <x-heading size="text-[19px]" :sub="__('Where Steam Guard codes arrive. Save it once, then pick it for other accounts.')">{{ __('Mailbox') }}</x-heading>
-                <div class="flex min-w-0 flex-col gap-4">
-                    <x-field :label="__('Mailbox')" name="mailbox_id" x-model="mailbox" :options="['' => __('Choose a mailbox')] + $mailboxes + ['new' => __('+ Add a new mailbox')]" />
-                    <div x-show="mailbox === 'new'" x-cloak class="grid items-start gap-4 sm:grid-cols-2">@include('includes.mailbox-fields')</div>
+                <div class="flex flex-col items-start gap-3">
+                    <x-heading size="text-[19px]" :sub="__('The account the customer opens first. Passwords are encrypted in the database.')">{{ __('Sign-in details') }}</x-heading>
                     @if($mailboxes)
-                        <a href="{{ route('store.mailboxes') }}" class="link self-start text-[14.5px]">{{ __('Change a saved mailbox') }}</a>
+                        <a href="{{ route('store.mailboxes') }}" class="link text-[14.5px]">{{ __('Change a saved mailbox') }}</a>
                     @endif
                 </div>
+                <div class="flex min-w-0 flex-col gap-[18px]">@include('includes.login-fields', ['prefix' => '', 'state' => 'main', 'login' => $account])</div>
             </section>
 
             <section class="form-section">
-                <x-heading size="text-[19px]" :sub="__('Where does the code come from when a customer asks for it?')">{{ __('Login code') }}</x-heading>
+                <x-heading size="text-[19px]" :sub="__('Some Steam games also ask for a Rockstar, EA or Ubisoft account when they start.')">{{ __('Second account') }}</x-heading>
                 <div class="flex min-w-0 flex-col gap-[18px]">
-                    <fieldset class="flex flex-col gap-[18px]">
-                        <legend class="sr-only">{{ __('Login code') }}</legend>
-                        @foreach([
-                            'email' => [__('Code sent by email'), __('The Steam Guard mail is read from the mailbox of this account.')],
-                            'totp' => [__('2FA code'), __('Made from the secret key below, for Rockstar and others.')],
-                            'none' => [__('No code needed'), __('The customer signs in with the username and password.')],
-                        ] as $type => [$title, $text])
-                            <label class="choice !items-start"><input type="radio" name="otp_type" value="{{ $type }}" class="mt-0.5" @checked(old('otp_type', $account->otp_type ?? 'email') === $type)><span><strong class="block font-[650]">{{ $title }}</strong><span class="text-[14.5px] leading-snug font-normal text-muted">{{ $text }}</span></span></label>
-                        @endforeach
-                    </fieldset>
-                    <div>
-                        <div class="grid items-start gap-3 sm:grid-cols-[1fr_auto]">
-                            <x-field :label="__('2FA secret key')" name="rockstar_secret" mono maxlength="1000" autocomplete="off" x-model="secret" :placeholder="__('Optional')" :hint="__('An account can have both an email code and a 2FA code.')" />
-                            <label class="btn btn-secondary relative min-h-12 sm:mt-[30px]"><x-icon name="qr" />{{ __('Read a QR code') }}<input type="file" accept="image/*" class="sr-only" @change="readQr($event, @js($qrMessages))"></label>
-                        </div>
-                        <p class="hint mt-1" role="status" x-text="qrStatus"></p>
-                    </div>
+                    <x-switch-row name="has_linked" :sub="__('The customer sees it as a second step, with its own code.')" x-model="hasLinked">{{ __('This game asks for a second account') }}</x-switch-row>
+                    <p x-show="suggestion && hasLinked" x-cloak role="status" class="flex gap-2.5 text-[15px]"><x-icon name="check" size="20" class="mt-0.5 shrink-0 text-mint" /><span x-text="@js(__('Steam says this game needs an account on :platform.')).replace(':platform', suggestion)"></span></p>
+                    <div x-show="hasLinked" x-cloak class="flex min-w-0 flex-col gap-[18px]">@include('includes.login-fields', ['prefix' => 'linked_', 'state' => 'linked', 'login' => $account->linkedLogin])</div>
                 </div>
             </section>
 

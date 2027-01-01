@@ -21,14 +21,16 @@ use Illuminate\Database\Seeder;
  */
 class DemoSeeder extends Seeder
 {
+    // ad, Steam numarası, kod e-postayla mı geliyor, herkese açık mı, istediği ikinci hesap
     private const GAMES = [
-        ['Cyberpunk 2077', 1091500, 'Steam', 'email', true],
-        ['ELDEN RING', 1245620, 'Steam', 'email', true],
-        ['Forza Horizon 5', 1551360, 'Steam', 'none', true],
-        ['Hogwarts Legacy', 990080, 'Steam', 'none', true],
-        ['Grand Theft Auto V', 271590, 'Rockstar', 'totp', true],
-        ["Baldur's Gate 3", 1086940, 'Steam', 'email', false],
-        ['The Witcher 3: Wild Hunt', 292030, 'Steam', 'email', false],
+        ['Cyberpunk 2077', 1091500, true, true],
+        ['ELDEN RING', 1245620, true, true],
+        ['Forza Horizon 5', 1551360, false, true],
+        ['Hogwarts Legacy', 990080, false, true],
+        ['Grand Theft Auto V', 271590, true, true, 'Rockstar'],
+        ["Baldur's Gate 3", 1086940, true, false],
+        ['The Witcher 3: Wild Hunt', 292030, true, false],
+        ['EA SPORTS FC 25', 2669320, false, true, 'EA App'],
     ];
 
     public function run(KeyService $keys): void
@@ -58,24 +60,34 @@ class DemoSeeder extends Seeder
         $this->command?->info('Store page: '.url('/nova-games').' | panel login: nova@example.com | customer login: demo / demo-password | key: NOVA-DEMO');
     }
 
-    private function createAccount(Store $store, int $number, string $title, int $appId, string $platform, string $otpType, bool $public): Account
+    private function createAccount(Store $store, int $number, string $title, int $appId, bool $emailCode, bool $public, ?string $second = null): Account
     {
         $username = sprintf('nova_player%02d', $number);
 
-        return $store->accounts()->create([
+        $account = $store->accounts()->create([
             'title' => $title,
             'username' => $username,
             'steam_password' => 'demo-pass-'.$number,
-            'platform_name' => $platform,
-            'otp_type' => $otpType,
-            'mailbox_id' => $otpType === 'email' ? $store->mailboxes()->firstOrCreate(['email' => 'codes@example.com'], ['password' => 'demo-mail-pass'])->id : null,
-            'has_rockstar' => $otpType === 'totp',
-            'rockstar_secret' => $otpType === 'totp' ? 'JBSWY3DPEHPK3PXP' : null,
+            'platform_name' => 'Steam',
+            'email_code' => $emailCode,
+            'mailbox_id' => $emailCode ? $store->mailboxes()->firstOrCreate(['email' => 'codes@example.com'], ['password' => 'demo-mail-pass'])->id : null,
             'steam_app_id' => (string) $appId,
             'show_for_all' => $public,
             'min_tier' => $public ? null : 'silver',
             'notes' => 'Switch Steam to offline mode after signing in. Do not change the password or the email of the account.',
         ]);
+
+        if ($second) {
+            $account->linkedLogin()->create([
+                'platform_name' => $second,
+                'username' => $username.'@example.com',
+                'password' => 'demo-second-pass',
+                'totp_code' => true,
+                'totp_secret' => 'JBSWY3DPEHPK3PXP',
+            ]);
+        }
+
+        return $account;
     }
 
     private function createKeys(KeyService $keys, Store $store, Customer $customer, $accounts): void
@@ -119,7 +131,7 @@ class DemoSeeder extends Seeder
     private function markUsed(LicenseKey $key, $date): void
     {
         $key->update(['first_use' => $date, 'last_ip' => '203.0.113.24']);
-        $key->slots()->update(['last_code' => 'R7K2M', 'last_code_get' => $date]);
+        $key->slots->each(fn ($slot) => $slot->codes()->create(['login' => 'main', 'type' => 'email', 'code' => 'R7K2M', 'taken_at' => $date]));
     }
 
     private function createDealers(KeyService $keys, Store $store, $accounts): void

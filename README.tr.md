@@ -6,7 +6,7 @@
 
 [English](README.md)
 
-Oyun hesabı erişimi satan mağazalar için, kendi sunucunda çalışan bir panel. Müşteri anahtarını girer, hesabını alır ve giriş kodunu kendisi çeker. Gece üçte elle Steam Guard kodu göndermek gerekmez.
+Oyun hesabı erişimi satan mağazalar için, kendi sunucunda çalışan bir panel. Müşteri anahtarını girer, hesabını alır ve giriş kodunu kendisi çeker. Gece üçte elle giriş kodu göndermek gerekmez.
 
 ![Ana sayfa: müşteri anahtarını giriyor](docs/images/home.jpg)
 
@@ -14,9 +14,9 @@ Oyun hesabı erişimi satan mağazalar için, kendi sunucunda çalışan bir pan
 
 1. Mağaza hesabı ekler: oyun, kullanıcı adı, şifre ve giriş kodunun geldiği posta kutusu ya da 2FA anahtarı.
 2. Bir anahtar üretip müşteriye gönderir.
-3. Müşteri anahtarı girer, oyuna giriş yapar, kod istenince düğmeye basar. LatthGuard en yeni Steam Guard postasını okur ya da 2FA kodunu hesaplar ve yalnızca o kodu gösterir.
+3. Müşteri anahtarı girer, oyuna giriş yapar, kod istenince düğmeye basar. LatthGuard en yeni kod postasını okur ya da 2FA kodunu hesaplar ve yalnızca o kodu gösterir.
 
-Müşteri posta kutusunu da 2FA anahtarını da görmez. Şifre sıfırlama gibi hesabı ele geçirmeye yarayan postalar atlanır.
+Müşteri posta kutusunu da 2FA anahtarını da görmez. Steam ve Epic Games'in şifre sıfırlama gibi hesabı ele geçirmeye yarayan postaları atlanır. Rockstar, EA ve Ubisoft kodun ne için olduğunu postada yazmaz; bu oyunlarda [kod sayısını sınırla](#desteklenen-girişler).
 
 ## Özellikler
 
@@ -27,7 +27,8 @@ Müşteri posta kutusunu da 2FA anahtarını da görmez. Şifre sıfırlama gibi
 | ![Giriş koduyla hesap sayfası](docs/images/account.jpg) | ![Müşterinin oyunları ve alınmayı bekleyen hediye](docs/images/rewards.jpg) |
 
 - **Anahtarla oyunu açar.** Üyelik ya da e-posta gerekmez. Sayfada kullanıcı adı, şifre, anahtarın bitiş tarihi ve mağazanın notu görünür; bilgiler tek tuşla kopyalanır.
-- **Giriş kodunu günün her saati alır.** Steam Guard kodu hesabın posta kutusundan gelir. Rockstar ve benzerlerinin 2FA kodu anında hesaplanır.
+- **Giriş kodunu günün her saati alır.** Steam, Rockstar, EA, Ubisoft ve Epic Games kodları hesabın posta kutusundan gelir. 2FA kodları anında hesaplanır.
+- **İki girişli oyunlar.** Steam'deki GTA V ayrıca Rockstar, FC 25 ise EA hesabı ister. Sayfa iki hesabı iki adım olarak gösterir; her adımın kendi kod düğmesi vardır.
 - **Tek anahtarda birden çok oyun.** Oyunu mağaza kendisi bağlar ya da müşteri katalogdan seçer.
 - **İsteğe bağlı hesap.** Kullanıcı adı ve şifreyle bütün anahtarlar tek yerde durur. E-posta istenmez.
 - **Hediyeler.** "5 al 1 hediye" kampanyasında müşteri kaç oyun kaldığını görür ve hediyesini kendisi alır.
@@ -43,7 +44,8 @@ Müşteri posta kutusunu da 2FA anahtarını da görmez. Şifre sıfırlama gibi
 **Hesaplar**
 
 - Oyunu Steam'de ara: adı, uygulama numarası ve kapağı kendiliğinden dolar. Kendi resmini ya da kısa videonu da kullanabilirsin.
-- Kodun nereden geleceğini seç: e-posta, 2FA, ikisi birden ya da kodsuz. 2FA anahtarı QR kodunun resminden okunabilir.
+- İkinci hesap isteyen oyuna ikinci girişi ekle. Steam'den seçilen oyunda doğru platform önerilir.
+- Her girişin kodunun nereden geleceğini seç: e-posta, Google Authenticator gibi bir 2FA uygulaması, ikisi birden ya da kodsuz. 2FA anahtarı QR kodunun resminden okunabilir.
 - Posta kutusunu bir kez kaydet, onu kullanan her hesapta listeden seç. Şifre değişince tek yerde güncellersin.
 - Oyunu herkese aç ya da yalnızca kendi anahtarıyla açılsın; müşteriye not bırak.
 - Bütün hesapları JSON olarak indir. Dosyada şifreler açık yazar, güvenli bir yerde sakla.
@@ -51,9 +53,9 @@ Müşteri posta kutusunu da 2FA anahtarını da görmez. Şifre sıfırlama gibi
 **Anahtarlar**
 
 - Tek seferde 1.000 anahtara kadar üret, başına kendi ön ekini koy, TXT olarak indir.
-- Oyun sayısını (1-10), süreyi ve iki kod arasındaki beklemeyi ayarla. Süre, müşteri anahtarı ilk kullandığında başlar.
+- Oyun sayısını (1-10), süreyi, iki kod arasındaki beklemeyi ve giriş başına en fazla kod sayısını ayarla. Süre, müşteri anahtarı ilk kullandığında başlar.
 - Anahtara ya da oyuna göre ara; etkin, kullanılmamış, süresi dolmuş ve kapalı olanları süz.
-- Oyunu değiştir, yeni oyun ekle, anahtarı kapat ya da beklemeyi sıfırla. İlk ve son kullanımı, son IP adresini de görürsün.
+- Oyunu değiştir, yeni oyun ekle, anahtarı kapat ya da beklemeyi ve kod sayısını sıfırla. İlk ve son kullanımı, son IP adresini de görürsün.
 
 **Müşteriler ve satış**
 
@@ -84,13 +86,13 @@ Bayiler ana mağazanın oyunlarını kendi adlarıyla satar. Tek kullanımlık d
 - Bütün mağazaları anahtar ve müşteri sayılarıyla gör. Bir mağazanın panelini, sattığı anahtarları bozmadan kapat.
 - Mağazanın müşterilerini ara ve onlara hediye anahtar ver.
 - Mağazalara, istersen müşterilere de bildirim yayınla.
-- Platform ekle. Steam, Rockstar, Epic Games, Xbox ve PlayStation hazır gelir.
+- Platform ekle. Steam, Rockstar, EA App, Ubisoft Connect, Epic Games, Xbox ve PlayStation hazır gelir.
 - Sitenin bütün metinlerini panelden değiştir, ziyaretçilerin seçebileceği dilleri belirle, yeni dil ekle. Çeviriyi sayfada yap ya da dil dosyasını indirip geri yükle. Güncellemeler değişikliklerini silmez.
 - Kendi adını, logonu ve saat dilimini kullan; hepsi [`.env`](docs/configuration.md) dosyasında.
 
 ### API
 
-Siteni ya da Discord botunu bağla: oyunları listele, anahtar üret, anahtara oyun ekle, hesap bilgilerini, Steam Guard ve 2FA kodlarını al. Limitler ve bekleme süreleri sitedekiyle aynıdır. Mağaza API anahtarını panelde oluşturur ve isterse tek alan adıyla sınırlar.
+Siteni ya da Discord botunu bağla: oyunları listele, anahtar üret, anahtara oyun ekle, hesap bilgilerini, e-posta ve 2FA kodlarını al. Limitler ve bekleme süreleri sitedekiyle aynıdır. Mağaza API anahtarını panelde oluşturur ve isterse tek alan adıyla sınırlar.
 
 ```bash
 curl -X POST https://guard.example.com/api/create-key \
@@ -111,13 +113,27 @@ Ayrıntılar: [API belgesi](docs/api.tr.md).
 - Yazı tipleri ve betikler kendi sunucundan gelir; içerik güvenlik politikası (CSP) yabancı betikleri engeller.
 - Her değişiklik PHP 8.3 ve 8.4'te, SQLite ve MySQL ile test edilir; sızmış gizli bilgi ve açığı olan paket taranır.
 
+## Desteklenen girişler
+
+| Platform | E-postayla gelen kod | 2FA uygulaması |
+|---|---|---|
+| Steam | Var; postadaki kullanıcı adından bulunur | Yok; mobil uygulaması farklı türde kod üretir |
+| Rockstar, EA App, Ubisoft Connect, Epic Games | Var; postanın gönderildiği adresten bulunur | Var |
+| Xbox, PlayStation ve senin eklediklerin | Yok | Var |
+
+![İki girişli oyun: önce Steam, sonra kendi koduyla EA](docs/images/two-logins.jpg)
+
+Her biri oyunun tek girişi de ikinci girişi de olabilir. Birçok hesap aynı posta kutusunu kullanabilir.
+
+Rockstar, EA ve Ubisoft kodu, şifre ya da e-posta değişikliğini onaylamak için de kullanılabilir; ne posta ne de 2FA uygulaması aradaki farkı gösterir. Bu oyunlara anahtar üretirken "Giriş başına en fazla kod" alanını doldur.
+
 ## Desteklenen posta kutuları
 
 | Sağlayıcı | Nasıl bağlanır |
 |---|---|
 | Gmail, Yahoo, AOL, iCloud, Yandex, Mail.ru, Fastmail | Uygulama şifresi |
-| GMX, Zoho, Web.de ve [daha birçoğu](docs/configuration.md#steam-guard-mailboxes) | Sağlayıcıya göre şifre ya da uygulama şifresi |
-| Kendi alan adın | Yaygın sağlayıcıların sunucusu kendiliğinden bulunur, diğerleri [eklenebilir](docs/configuration.md#steam-guard-mailboxes) |
+| GMX, Zoho, Web.de ve [daha birçoğu](docs/configuration.md#login-code-mailboxes) | Sağlayıcıya göre şifre ya da uygulama şifresi |
+| Kendi alan adın | Yaygın sağlayıcıların sunucusu kendiliğinden bulunur, diğerleri [eklenebilir](docs/configuration.md#login-code-mailboxes) |
 | Outlook, Hotmail, Microsoft 365 | Kurulum sahibinin yaptığı [tek seferlik ayardan](docs/configuration.md#outlook-and-hotmail) sonra Microsoft'un sayfasında giriş |
 | Proton | Desteklenmiyor |
 
@@ -143,7 +159,7 @@ php artisan guard:login-link nova@example.com
 
 Bayi paneli için `pixel@example.com` adresini kullan. Hediyesi olan bir müşteri hesabı görmek için `demo` kullanıcı adı ve `demo-password` şifresiyle gir.
 
-Demo hesapları uydurma olduğu için onlara Steam Guard kodu gelmez. Grand Theft Auto V oyununun 2FA kodu çalışır.
+Demo hesapları uydurma olduğu için e-postayla kod gelmez. Grand Theft Auto V (Steam ve Rockstar) ile EA SPORTS FC 25 (Steam ve EA) oyunlarının 2FA kodları çalışır.
 
 ## Kur
 

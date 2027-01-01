@@ -15,7 +15,7 @@ beforeEach(function () {
     $this->other = makeStore();
     $this->otherAccount = makeAccount($this->other);
     $this->otherKey = makeKey($this->other, account: $this->otherAccount);
-    $this->otherKey->slots()->update(['last_code' => 'AB12C', 'last_code_get' => now()]);
+    takeCode($this->otherKey->slots()->sole());
     $this->actingAs($this->mine);
 });
 
@@ -27,7 +27,7 @@ test('a store cannot open another store\'s account', function () {
 
 test('a store cannot change or delete another store\'s account', function () {
     $this->put("/store/accounts/update/{$this->otherAccount->id}", [
-        'title' => 'hacked', 'username' => 'hacked', 'otp_type' => 'none',
+        'title' => 'hacked', 'username' => 'hacked', 'email_code' => '0',
     ])->assertNotFound();
     $this->delete("/store/accounts/delete/{$this->otherAccount->id}")->assertNotFound();
 
@@ -41,13 +41,13 @@ test('a store cannot open, change or delete another store\'s key', function () {
     $this->get("/store/codes/{$id}/edit")->assertNotFound();
     $this->post("/store/refresh-code/{$id}")->assertNotFound();
     $this->put("/store/keys/update-game/{$id}", ['account_id' => $own->id])->assertNotFound();
-    $this->put("/store/keys/update-max-accounts/{$id}", ['max_accounts' => 9])->assertNotFound();
+    $this->put("/store/keys/update-limits/{$id}", ['max_accounts' => 9])->assertNotFound();
     $this->post("/store/keys/{$id}/toggle")->assertNotFound();
     $this->delete("/store/keys/{$id}")->assertNotFound();
 
     $key = LicenseKey::find($id);
     expect($key)->not->toBeNull()
-        ->and($key->slots()->sole()->last_code)->toBe('AB12C')
+        ->and($key->slots()->sole()->codes()->sole()->code)->toBe('AB12C')
         ->and((int) $key->max_accounts)->toBe(1)
         ->and($key->slots()->sole()->account_id)->toBe($this->otherAccount->id);
 });
@@ -70,8 +70,8 @@ test('a store still manages its own records', function () {
 
     $this->get("/store/accounts/{$account->id}/edit")->assertOk();
     $this->get("/store/codes/{$key->id}/edit")->assertOk();
-    $this->put("/store/accounts/update/{$account->id}", ['title' => 'New', 'username' => 'u', 'otp_type' => 'none'])->assertRedirect();
-    $this->put("/store/keys/update-max-accounts/{$key->id}", ['max_accounts' => 3])->assertRedirect();
+    $this->put("/store/accounts/update/{$account->id}", ['title' => 'New', 'username' => 'u', 'email_code' => '0'])->assertRedirect();
+    $this->put("/store/keys/update-limits/{$key->id}", ['max_accounts' => 3])->assertRedirect();
     $this->post("/store/update-report-status/{$report->id}/2")->assertRedirect();
     $this->delete("/store/keys/{$key->id}")->assertRedirect();
     $this->delete("/store/accounts/delete/{$account->id}")->assertRedirect();

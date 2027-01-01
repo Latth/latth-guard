@@ -26,13 +26,16 @@ curl -X POST https://guard.example.com/api/create-key \
 |---|---|---|
 | `/auth` | | `store`, `accounts[]` (`id`, `title`, `otp_type`, `app_id`) |
 | `/games` | | `games[]`: the games open to everyone |
-| `/create-key` | `account_id`, optional `end_date` (days), `refresh_get_time` (hours between codes), `prefix` | 201: `use_key`, `account_id`, `game`, `end_date` |
+| `/create-key` | `account_id`, optional `end_date` (days), `refresh_get_time` (hours between codes), `max_codes` (most codes per login), `prefix` | 201: `use_key`, `account_id`, `game`, `end_date` |
 | `/attach-game` | `use_key`, `account_id` | `message`, `used_game` |
 | `/account-details` | `use_key`, optional `account_id` | `status`, `store`, `account`, `key` |
-| `/get-guard-code` | `use_key`, optional `account_id` | `code` (reads the mailbox, so it can take a while) |
-| `/get-2fa-code` | `use_key`, optional `account_id` | `code` |
+| `/get-code` | `use_key`, optional `account_id`, `login` (`main` or `linked`), `type` (`email` or `totp`) | `code`, `login`, `type`, `codes_left` (`null` = no limit) |
+| `/get-guard-code` | `use_key`, optional `account_id` | `code` of the first login that gets codes by email |
+| `/get-2fa-code` | `use_key`, optional `account_id` | `code` of the first login with a 2FA app |
 
-- In `/account-details`, `status` is `no_game_attached` when the key has no game and `ok` otherwise. `key.games` lists all games on the key. The email, the email password and the 2FA secret are never returned.
+- In `/account-details`, `status` is `no_game_attached` when the key has no game and `ok` otherwise. `key.games` lists all games on the key. The mailbox, its password and the 2FA secret are never returned.
+- `account.logins[]` lists the logins of the game: `id` (`main`, or `linked` for the account the game asks for on top, such as EA for a Steam game), `platform`, `username`, `password` and `codes` (`email`, `totp`, both or empty). The older fields `otp_type` and `has_rockstar` only tell whether there is an email code or a 2FA code.
+- `/get-code` without `login` uses the main login, and without `type` the first entry of its `codes`. An email code is read from the mailbox, so it can take a while.
 - When a key has several games, `account_id` picks one; without it the first game is used.
 - The lifetime of a key starts when its account details or a code are first requested.
 
@@ -42,10 +45,10 @@ Errors look like `{"error": "..."}`. A 422 response has Laravel's `message` and 
 
 | Code | Meaning |
 |---|---|
-| 400 | The account has no 2FA |
+| 400 | This login has no code of this type |
 | 401 | The API key is missing, wrong or turned off |
-| 403 | The license key is disabled or expired, a generation or sales limit is reached, the domain is not allowed, or the store is turned off |
-| 404 | The license key, the account or a guard code was not found |
+| 403 | The license key is disabled or expired, a generation, sales or code limit is reached, the domain is not allowed, or the store is turned off |
+| 404 | The license key, the account, its second login or a code was not found |
 | 409 | The key has no free slot, the game is already added, or no game is attached yet |
 | 422 | A field is missing or wrong |
 | 429 | The wait between codes is not over; `remaining_seconds` says how long is left |

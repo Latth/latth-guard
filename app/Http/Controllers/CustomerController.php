@@ -35,7 +35,7 @@ class CustomerController extends Controller
         $code = $this->sessionKey();
 
         // Hesabı silinmiş oyunlar gösterilmez ama anahtarın hakkından düşülmüş kalır
-        $slots = $code->slots()->with('account')->get()->whereNotNull('account')->values();
+        $slots = $code->slots()->with(['account.linkedLogin', 'codes'])->get()->whereNotNull('account')->values();
 
         if ($slots->isEmpty() && $code->freeSlots() > 0) {
             return redirect()->route('customer.game-select');

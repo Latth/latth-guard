@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** Steam Guard kodlarının geldiği posta kutusu. Bir kutuyu birçok hesap kullanabilir. */
+/** Giriş kodlarının geldiği posta kutusu. Bir kutuyu birçok hesap kullanabilir. */
 class Mailbox extends Model
 {
     protected $fillable = ['store_id', 'email', 'password'];
@@ -45,6 +45,22 @@ class Mailbox extends Model
     public function accounts(): HasMany
     {
         return $this->hasMany(Account::class);
+    }
+
+    public function linkedLogins(): HasMany
+    {
+        return $this->hasMany(LinkedLogin::class);
+    }
+
+    /** accountTotal() için sayılacaklar. İki girişi de bu kutuda olan hesap bir kez sayılır. */
+    public static function usage(): array
+    {
+        return ['accounts', 'linkedLogins' => fn ($query) => $query->whereDoesntHave('account', fn ($query) => $query->whereColumn('accounts.mailbox_id', 'linked_logins.mailbox_id'))];
+    }
+
+    public function accountTotal(): int
+    {
+        return $this->accounts_count + $this->linked_logins_count;
     }
 
     /** Microsoft kutusu henüz bağlanmamış ya da bağlantısı kopmuş. */

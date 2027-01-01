@@ -14,6 +14,7 @@ class GenerateKeysRequest extends FormRequest
             'max_accounts' => 'nullable|integer|min:1|max:10',
             'duration_days' => 'nullable|integer|min:1|max:36500',
             'refresh_get_time' => 'nullable|integer|min:0|max:8760',
+            'max_codes' => 'nullable|integer|min:1|max:10000',
             'prefix' => 'nullable|string|max:20|regex:/^[A-Za-z0-9_-]+$/',
         ];
     }

@@ -82,11 +82,12 @@ class MicrosoftMailService
     /**
      * Gönderenin $since'ten sonraki postaları, yeniden eskiye.
      *
-     * @return iterable<array{type: string, text: string, html: string}>
+     * @return iterable<array{type: ?string, to: list<string>, text: string, html: string}>
      */
     public function mails(Mailbox $mailbox, string $sender, Carbon $since): iterable
     {
-        $graph = Http::withToken($this->accessToken($mailbox))->timeout(10);
+        // Postanın türünü gösteren izler ayıklanmasın diye HTML olduğu gibi istenir; hiçbir sayfada gösterilmez
+        $graph = Http::withToken($this->accessToken($mailbox))->withHeaders(['Prefer' => 'outlook.allow-unsafe-html'])->timeout(10);
 
         // Graph, sıralanan alanın filtrede de ilk sırada olmasını ister
         $ids = $graph->get(self::GRAPH.'/mailFolders/inbox/messages', [
@@ -98,18 +99,17 @@ class MicrosoftMailService
 
         foreach ($ids as $id) {
             // Başlıklar listede gelmez; her posta ayrıca istenir
-            $mail = $graph->get(self::GRAPH.'/messages/'.rawurlencode($id), ['$select' => 'internetMessageHeaders,body'])->throw();
+            $mail = $graph->get(self::GRAPH.'/messages/'.rawurlencode($id), ['$select' => 'internetMessageHeaders,toRecipients,body'])->throw();
             $headers = $mail->json('internetMessageHeaders');
-
-            // Postanın türü başlıkta yazar; başlıksız posta giriş postası sayılamaz
-            if (! is_array($headers)) {
-                continue;
-            }
-
             $type = collect($headers)->first(fn ($header) => strcasecmp($header['name'] ?? '', 'X-Steam-Message-Type') === 0);
 
             // Gövde HTML istenir: düz metne çevrilirse hesap kurtarma bağlantıları kaybolabilir
-            yield ['type' => (string) ($type['value'] ?? ''), 'text' => '', 'html' => (string) $mail->json('body.content')];
+            yield [
+                'type' => is_array($headers) ? (string) ($type['value'] ?? '') : null,
+                'to' => array_map('strtolower', array_filter($mail->json('toRecipients.*.emailAddress.address') ?? [])),
+                'text' => '',
+                'html' => (string) $mail->json('body.content'),
+            ];
         }
     }
 

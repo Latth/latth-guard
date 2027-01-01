@@ -5,12 +5,13 @@
 
     $expires = $key->expiresAt();
     $accountOptions = $accounts->mapWithKeys(fn ($account) => [$account->id => $account->title.', '.$account->username]);
-    $wait = $key->slots->max(fn ($slot) => max($slot->secondsUntilGuardCode(), $slot->secondsUntilRockstarCode())) ?? 0;
+    $wait = (int) $key->slots->max(fn ($slot) => $slot->longestWait());
+    $taken = (int) $key->slots->max(fn ($slot) => max($slot->codesTaken('main'), $slot->codesTaken('linked')));
     $facts = [
         __('First used') => Format::date($key->first_use) ?: __('None yet'),
         __('Last used') => Format::ago($key->lastUsedAt()) ?: __('None yet'),
         __('Last IP address') => $key->last_ip ?: '-',
-        __('Last code') => $key->slots->sortByDesc('last_code_get')->first()?->last_code ?? '-',
+        __('Last code') => $key->slots->flatMap->codes->whereNotNull('code')->sortByDesc('taken_at')->first()?->code ?? '-',
     ];
 @endphp
 
@@ -71,10 +72,11 @@
                 </form>
             @endif
 
-            <form method="POST" action="{{ route('store.update-key-max-accounts', $key) }}" class="flex flex-wrap items-start gap-3 border-t border-line pt-5" data-once>
+            <form method="POST" action="{{ route('store.update-key-limits', $key) }}" class="flex flex-wrap items-start gap-3 border-t border-line pt-5" data-once>
                 @csrf
                 @method('PUT')
-                <div class="flex-[1_1_240px]"><x-field :label="__('Most games on this key')" name="max_accounts" type="number" :value="$key->max_accounts" min="{{ max(1, $key->slots->count()) }}" max="10" required :hint="__('It cannot be lower than the games already added.')" /></div>
+                <div class="flex-[1_1_200px]"><x-field :label="__('Most games on this key')" name="max_accounts" type="number" :value="$key->max_accounts" min="{{ max(1, $key->slots->count()) }}" max="10" required :hint="__('It cannot be lower than the games already added.')" /></div>
+                <div class="flex-[1_1_200px]"><x-field :label="__('Most codes per login')" name="max_codes" type="number" :value="$key->max_codes" min="1" max="10000" :placeholder="__('No limit')" :hint="$key->max_codes ? __('Used so far: :count', ['count' => $taken]) : __('Each game and each account counts on its own.')" /></div>
                 <button type="submit" class="btn btn-secondary min-h-12 sm:mt-[30px]">{{ __('Save') }}</button>
             </form>
 
@@ -84,8 +86,8 @@
                     $wait > 0 => __('The customer can get a new code in :time.', ['time' => \Carbon\CarbonInterval::seconds($wait)->cascade()->forHumans(['parts' => 2])]),
                     default => __('The customer can get a code now.'),
                 }">{{ __('Wait between two codes') }}</x-heading>
-                @if($wait > 0)
-                    <form method="POST" action="{{ route('store.refresh-code', $key) }}" data-once>@csrf<button type="submit" class="btn btn-secondary"><x-icon name="ref" />{{ __('Reset the wait') }}</button></form>
+                @if($wait > 0 || ($key->max_codes && $taken > 0))
+                    <form method="POST" action="{{ route('store.refresh-code', $key) }}" data-once>@csrf<button type="submit" class="btn btn-secondary"><x-icon name="ref" />{{ __('Reset the wait and the count') }}</button></form>
                 @endif
             </div>
         </div>

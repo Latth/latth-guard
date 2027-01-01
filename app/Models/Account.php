@@ -2,23 +2,29 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\SignsIn;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection as BaseCollection;
 
-/** Satılan oyun hesabı. Şifreli alanlar APP_KEY ile korunur. */
+/** Satılan oyun hesabı ve ana girişi. Şifreli alanlar APP_KEY ile korunur. */
 class Account extends Model
 {
+    use SignsIn;
+
     protected $fillable = [
         'store_id',
         'steam_app_id',
         'title',
         'username',
         'steam_password',
-        'otp_type',
+        'email_code',
         'mailbox_id',
-        'has_rockstar',
-        'rockstar_secret',
+        'totp_code',
+        'totp_secret',
         'platform_name',
         'show_for_all',
         'min_tier',
@@ -29,28 +35,52 @@ class Account extends Model
 
     protected $hidden = [
         'steam_password',
-        'rockstar_secret',
+        'totp_secret',
         'mailbox_id',
         'mailbox',
+        'linkedLogin',
     ];
 
     protected $casts = [
         'steam_password' => 'encrypted',
-        'rockstar_secret' => 'encrypted',
-        'has_rockstar' => 'integer', // API 0/1 döner
+        'totp_secret' => 'encrypted',
+        'email_code' => 'boolean',
+        'totp_code' => 'boolean',
         'show_for_all' => 'integer',
         'editable' => 'boolean',
     ];
 
-    /** Giriş kodunun geldiği posta kutusu. */
-    public function mailbox(): BelongsTo
-    {
-        return $this->belongsTo(Mailbox::class);
-    }
-
     public function store(): BelongsTo
     {
         return $this->belongsTo(Store::class);
+    }
+
+    /** Oyun açılırken istenen ikinci hesap; çoğu oyunda yoktur. */
+    public function linkedLogin(): HasOne
+    {
+        return $this->hasOne(LinkedLogin::class);
+    }
+
+    /**
+     * Müşterinin sırayla kullandığı girişler: main, sonra varsa linked.
+     *
+     * @return BaseCollection<string, Account|LinkedLogin>
+     */
+    public function logins(): BaseCollection
+    {
+        return collect(['main' => $this, 'linked' => $this->linkedLogin])->filter();
+    }
+
+    /** Bu tür kodu veren ilk giriş; giriş seçmeyen eski API çağrıları için. */
+    public function loginWithCode(string $type): string
+    {
+        return $this->logins()->search(fn ($login) => in_array($type, $login->codeTypes(), true)) ?: 'main';
+    }
+
+    /** İki giriş de aynı adla okunabilsin diye: LinkedLogin'de sütunun adı password'dür. */
+    protected function password(): Attribute
+    {
+        return Attribute::get(fn () => $this->steam_password);
     }
 
     /** Ana sayfa ve giriş sayfalarında görünen kapaklar: en son eklenen, kapağı olan herkese açık oyunlar. */
@@ -68,23 +98,14 @@ class Account extends Model
             ->values();
     }
 
-    /** Anahtar sahibine gösterilecek hali: posta kutusu olmadan. */
-    public function sensitiveHiddenAccount(): static
-    {
-        $this->mailbox_id = null;
-        $this->created_at = null;
-        $this->updated_at = null;
-
-        return $this;
-    }
-
     /** Herkese açık hali: hiçbir giriş bilgisi olmadan. */
     public function onlyGameDetails(): static
     {
         $this->username = null;
         $this->steam_password = null;
-        $this->rockstar_secret = null;
+        $this->totp_secret = null;
         $this->mailbox_id = null;
+        $this->setRelation('linkedLogin', null);
         $this->created_at = null;
         $this->updated_at = null;
         $this->notes = null;
@@ -101,10 +122,27 @@ class Account extends Model
             'username' => $this->username,
             'steam_password' => $this->steam_password,
             'steam_app_id' => $this->steam_app_id,
-            'otp_type' => $this->otp_type,
             'platform_name' => $this->platform_name,
-            'has_rockstar' => $this->has_rockstar,
             'notes' => $this->notes,
+            ...$this->codeSummary(),
+            'logins' => $this->logins()->map(fn ($login, $id) => [
+                'id' => $id,
+                'platform' => $login->platform_name ?: 'Steam',
+                'username' => $login->username,
+                'password' => $login->password,
+                'codes' => $login->codeTypes(),
+            ])->values(),
+        ];
+    }
+
+    /** API'nin ikinci girişten önceki alanları: hangi kod istenebilir? */
+    public function codeSummary(): array
+    {
+        $types = $this->logins()->flatMap->codeTypes();
+
+        return [
+            'otp_type' => $types->contains('email') ? 'email' : ($types->contains('totp') ? 'totp' : 'none'),
+            'has_rockstar' => (int) $types->contains('totp'),
         ];
     }
 }

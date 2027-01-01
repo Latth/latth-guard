@@ -7,6 +7,7 @@ use App\Models\Account;
 use App\Models\Customer;
 use App\Models\KeySlot;
 use App\Models\LicenseKey;
+use App\Models\LoginCode;
 use App\Models\Store;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,7 @@ class KeyService
     /**
      * Mağaza için anahtar üretir; hesap verilirse hepsine bağlar.
      *
-     * @param  array{max_accounts?: ?int, end_date?: ?int, refresh_get_time?: ?int}  $options
+     * @param  array{max_accounts?: ?int, end_date?: ?int, refresh_get_time?: ?int, max_codes?: ?int}  $options
      * @return Collection<int, LicenseKey>
      */
     public function generate(Store $store, int $quantity = 1, ?int $accountId = null, ?string $prefix = null, array $options = []): Collection
@@ -45,6 +46,7 @@ class KeyService
                     'max_accounts' => $options['max_accounts'] ?? 1,
                     'end_date' => $options['end_date'] ?? null,
                     'refresh_get_time' => $options['refresh_get_time'] ?? null,
+                    'max_codes' => $options['max_codes'] ?? null,
                 ]);
 
                 if ($account) {
@@ -100,22 +102,17 @@ class KeyService
             $this->ensureNotBound($key, $accountId);
             $account = $this->sellableAccount($key->store, $accountId);
 
-            $slot->update([
-                'account_id' => $account->id,
-                'used_game' => $account->title,
-                'last_code' => null,
-                'last_code_get' => null,
-                'rockstar_last_used' => null,
-            ]);
+            $slot->update(['account_id' => $account->id, 'used_game' => $account->title]);
+            $slot->codes()->delete();
 
             return $slot;
         });
     }
 
-    /** Anahtardaki tüm oyunların kod bekleme süresini sıfırlar. */
+    /** Anahtardaki tüm oyunların bekleme süresini ve kod sayısını sıfırlar. */
     public function resetTimers(LicenseKey $key): void
     {
-        $key->slots()->update(['last_code' => null, 'last_code_get' => null, 'rockstar_last_used' => null]);
+        LoginCode::whereIn('key_slot_id', $key->slots()->select('id'))->delete();
     }
 
     /** Süre, müşteri hesap bilgisini ilk gördüğünde başlar. */

@@ -30,7 +30,9 @@ test('public pages open', function () {
 
 test('store panel pages open', function () {
     $key = makeKey($this->store, ['max_accounts' => 2, 'first_use' => now()], $this->account);
-    $key->slots()->update(['last_code_get' => now()]);
+    makeLinkedLogin($this->account);
+    takeCode($key->slots()->sole());
+    takeCode($key->slots()->sole(), 'linked', 'totp', null);
     $this->actingAs($this->store);
 
     foreach (['dashboard', 'accounts', 'accounts?search=Game', 'accounts/reports?status=1', 'codes?status=expired', 'accounts/reports?search=x', 'api-keys', 'codes', 'codes?search=A', "codes/{$key->id}/edit", "accounts/{$this->account->id}/edit", 'events', 'reviews', 'generate-codes', 'accounts/download-json'] as $page) {
@@ -55,7 +57,7 @@ test('super admin pages open', function () {
 
 test('a store adds an account and generates keys for it', function () {
     $this->actingAs($this->store)->post('/store/accounts/store-account', [
-        'title' => 'New Game', 'username' => 'newuser', 'steam_password' => 'pw', 'otp_type' => 'none', 'platform_name' => 'Steam',
+        'title' => 'New Game', 'username' => 'newuser', 'steam_password' => 'pw', 'email_code' => '0', 'platform_name' => 'Steam',
     ])->assertSessionHas('success');
     $account = Account::where('username', 'newuser')->sole();
 
@@ -74,7 +76,7 @@ test('editing an account can take it off the public list', function () {
 
     // Form işaretsiz kutu için 0 değerli gizli alan gönderir
     $this->actingAs($this->store)->put("/store/accounts/update/{$this->account->id}", [
-        'title' => 'T', 'username' => 'u', 'otp_type' => 'none', 'show_for_all' => '0',
+        'title' => 'T', 'username' => 'u', 'email_code' => '0', 'show_for_all' => '0',
     ]);
 
     expect($this->account->fresh()->show_for_all)->toBe(0);

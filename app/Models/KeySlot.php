@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** Bir anahtara bağlanmış oyun. account_id, hesap silindiyse boştur. */
 class KeySlot extends Model
@@ -13,14 +13,6 @@ class KeySlot extends Model
         'license_key_id',
         'account_id',
         'used_game',
-        'last_code',
-        'last_code_get',
-        'rockstar_last_used',
-    ];
-
-    protected $casts = [
-        'last_code_get' => 'datetime',
-        'rockstar_last_used' => 'datetime',
     ];
 
     public function licenseKey(): BelongsTo
@@ -33,26 +25,47 @@ class KeySlot extends Model
         return $this->belongsTo(Account::class);
     }
 
-    /** Yeni Steam Guard kodu için kalan saniye; 0 ise alınabilir. */
-    public function secondsUntilGuardCode(): int
+    /** Bu oyundan alınan kodlar; her giriş ve kod türü için bir kayıt. */
+    public function codes(): HasMany
     {
-        return $this->secondsUntilRefresh($this->last_code_get);
+        return $this->hasMany(LoginCode::class);
     }
 
-    /** Yeni 2FA kodu için kalan saniye; 0 ise alınabilir. */
-    public function secondsUntilRockstarCode(): int
+    public function codeOf(string $login, string $type): ?LoginCode
     {
-        return $this->secondsUntilRefresh($this->rockstar_last_used);
+        return $this->codes->where('login', $login)->firstWhere('type', $type);
     }
 
-    private function secondsUntilRefresh(?Carbon $lastUsed): int
+    /** Yeni kod için kalan saniye; 0 ise alınabilir. */
+    public function secondsUntilCode(string $login, string $type): int
     {
+        $last = $this->codeOf($login, $type)?->taken_at;
         $hours = (int) $this->licenseKey->refresh_get_time;
 
-        if (! $lastUsed || $hours < 1) {
+        if (! $last || $hours < 1) {
             return 0;
         }
 
-        return max(0, (int) ceil(now()->diffInSeconds($lastUsed->copy()->addHours($hours))));
+        return max(0, (int) ceil(now()->diffInSeconds($last->copy()->addHours($hours))));
+    }
+
+    /** Oyundaki tüm kodlar için en uzun bekleme. */
+    public function longestWait(): int
+    {
+        return (int) $this->codes->max(fn (LoginCode $code) => $this->secondsUntilCode($code->login, $code->type));
+    }
+
+    /** Girişten şimdiye kadar alınan kod sayısı; iki tür birlikte sayılır. */
+    public function codesTaken(string $login): int
+    {
+        return (int) $this->codes->where('login', $login)->sum('total');
+    }
+
+    /** Girişten alınabilecek kod sayısı; anahtarda sınır yoksa null. */
+    public function codesLeft(string $login): ?int
+    {
+        $max = $this->licenseKey->max_codes;
+
+        return $max === null ? null : max(0, $max - $this->codesTaken($login));
     }
 }

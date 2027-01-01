@@ -18,7 +18,7 @@ class LicenseKeyController extends Controller
         $status = $request->query('status');
 
         $keys = $store->licenseKeys()
-            ->with('slots.account')
+            ->with(['slots.account', 'slots.codes'])
             ->when($request->query('search'), fn ($query, $search) => $query->where(fn ($query) => $query
                 ->where('use_key', 'like', "%{$search}%")
                 ->orWhereHas('slots', fn ($slots) => $slots->where('used_game', 'like', "%{$search}%"))))
@@ -57,6 +57,7 @@ class LicenseKeyController extends Controller
                 'max_accounts' => $request->input('max_accounts'),
                 'end_date' => $request->input('duration_days'),
                 'refresh_get_time' => $request->input('refresh_get_time'),
+                'max_codes' => $request->input('max_codes'),
             ],
         );
 
@@ -74,7 +75,8 @@ class LicenseKeyController extends Controller
 
     public function edit(Request $request, LicenseKey $key)
     {
-        $key->load('slots.account');
+        $key->load(['slots.account', 'slots.codes']);
+        $key->slots->each->setRelation('licenseKey', $key);
         $accounts = $request->user()->sellableAccounts();
 
         return view('pages.store.edit-code', compact('key', 'accounts'));
@@ -95,11 +97,12 @@ class LicenseKeyController extends Controller
         return back()->with('success', __('Game saved.'));
     }
 
-    public function updateMaxAccounts(Request $request, LicenseKey $key)
+    public function updateLimits(Request $request, LicenseKey $key)
     {
         // Bağlı oyun sayısının altına inilemez
         $validated = $request->validate([
             'max_accounts' => ['required', 'integer', 'min:'.max(1, $key->slots()->count()), 'max:10'],
+            'max_codes' => 'nullable|integer|min:1|max:10000',
         ]);
 
         $key->update($validated);
@@ -118,7 +121,7 @@ class LicenseKeyController extends Controller
     {
         $this->keys->resetTimers($key);
 
-        return back()->with('success', __('The wait time has been reset.'));
+        return back()->with('success', __('The wait and the code count have been reset.'));
     }
 
     public function destroy(LicenseKey $key)

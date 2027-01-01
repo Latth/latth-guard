@@ -122,7 +122,7 @@ Then, in the panel:
 - Set up [mail](configuration.md#mail) and log in once with a code.
 - Use an `https://` address in `APP_URL`.
 - Check that `APP_ENV=production` and `APP_DEBUG=false`.
-- For Steam accounts, try the code button once with a real mailbox. See [Steam Guard mailboxes](configuration.md#steam-guard-mailboxes).
+- For accounts whose code comes by email, try the code button once with a real mailbox. See [Login code mailboxes](configuration.md#login-code-mailboxes).
 
 ## Updating
 

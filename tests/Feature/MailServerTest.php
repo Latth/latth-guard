@@ -1,7 +1,7 @@
 <?php
 
 use App\Exceptions\KeyException;
-use App\Services\SteamGuardService;
+use App\Services\LoginMailService;
 use App\Utils\MailServer;
 
 /** DNS'e sormadan, alan adının MX kaydı buymuş gibi davranır. */
@@ -60,12 +60,12 @@ test('a mailbox that cannot be read is refused in the form and for the customer'
     $store = makeStore();
     $form = ['title' => 'Game', 'username' => 'u', 'mailbox_id' => 'new', 'email' => 'a@hotmail.com', 'password' => 'p'];
 
-    $this->actingAs($store)->post('/store/accounts/store-account', [...$form, 'otp_type' => 'email'])->assertSessionHasErrors('email');
+    $this->actingAs($store)->post('/store/accounts/store-account', [...$form, 'email_code' => '1'])->assertSessionHasErrors('email');
     expect($store->accounts()->count())->toBe(0);
 
-    $this->post('/store/accounts/store-account', [...$form, 'otp_type' => 'none'])->assertSessionHasNoErrors();
-    $this->post('/store/accounts/store-account', [...$form, 'mailbox_id' => $store->mailboxes()->sole()->id, 'otp_type' => 'email'])->assertSessionHasErrors('mailbox_id');
+    $this->post('/store/accounts/store-account', [...$form, 'email_code' => '0'])->assertSessionHasNoErrors();
+    $this->post('/store/accounts/store-account', [...$form, 'mailbox_id' => $store->mailboxes()->sole()->id, 'email_code' => '1'])->assertSessionHasErrors('mailbox_id');
     $this->post('/store/mailboxes', ['email' => 'a@proton.me', 'password' => 'p'])->assertSessionHasErrors('email');
 
-    expect(fn () => app(SteamGuardService::class)->latestCode($store->accounts()->sole()))->toThrow(KeyException::class, 'cannot be read');
+    expect(fn () => app(LoginMailService::class)->latestCode($store->accounts()->sole()))->toThrow(KeyException::class, 'cannot be read');
 });

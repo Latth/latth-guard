@@ -22,7 +22,8 @@ class ReencryptAccounts extends Command
 
     /** Tablo => şifreli sütunları */
     private const TABLES = [
-        'accounts' => ['steam_password', 'rockstar_secret'],
+        'accounts' => ['steam_password', 'totp_secret'],
+        'linked_logins' => ['password', 'totp_secret'],
         'mailboxes' => ['password', 'token'],
     ];
 

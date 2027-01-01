@@ -75,7 +75,10 @@
                             <label class="inline-flex min-h-[46px] items-center rounded-lg border border-line px-4 text-[15px] font-[650] has-checked:border-brass has-checked:bg-brass has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brass"><input type="radio" name="duration_days" value="{{ $days }}" x-model="days" class="sr-only">{{ $days === '' ? __('No end date') : trans_choice(':count day|:count days', (int) $days) }}</label>
                         @endforeach
                     </fieldset>
-                    <x-field :label="__('Wait between two codes')" name="refresh_get_time" value="" :options="$waitOptions" :hint="__('After getting a code, the customer waits this long for the next one.')" />
+                    <div class="grid items-start gap-4 sm:grid-cols-2">
+                        <x-field :label="__('Wait between two codes')" name="refresh_get_time" value="" :options="$waitOptions" :hint="__('After getting a code, the customer waits this long for the next one.')" />
+                        <x-field :label="__('Most codes per login')" name="max_codes" type="number" min="1" max="10000" :placeholder="__('No limit')" :hint="__('When they are used up, no more codes are given until you reset the key.')" />
+                    </div>
                 </div>
             </section>
 
