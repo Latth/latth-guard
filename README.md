@@ -1,10 +1,22 @@
 # LatthGuard
 
+[![CI](https://github.com/Latth/latth-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/Latth/latth-guard/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-ffc845)](LICENSE)
+![PHP 8.3+](https://img.shields.io/badge/PHP-8.3%2B-777bb4)
+
 [Türkçe](README.tr.md)
 
 A self-hosted panel for stores that sell access to game accounts. Customers enter a key, get the account, and fetch the login code themselves, so nobody has to send Steam Guard codes by hand at three in the morning.
 
 ![Home page: the customer enters a key](docs/images/home.jpg)
+
+## How it works
+
+1. The store adds an account: the game, its username and password, and the mailbox or 2FA secret its login code comes from.
+2. It generates a key and sends it to the customer.
+3. The customer enters the key, signs in to the game, and presses a button when it asks for a code. LatthGuard reads the newest Steam Guard mail, or calculates the 2FA code, and shows only that code.
+
+The customer never sees the mailbox or the 2FA secret. Mails that could hand over the account, such as a password reset, are skipped.
 
 ## What it does
 
@@ -44,11 +56,13 @@ php artisan db:seed --class=DemoSeeder
 php artisan serve
 ```
 
-Open http://localhost:8000 and enter the key `NOVA-DEMO`. For the panel, print a login link:
+`composer setup` asks a few questions: enter your email, and accept the suggested answers for the rest. Open http://localhost:8000 and enter the key `NOVA-DEMO`. For the panel, print a login link:
 
 ```bash
 php artisan guard:login-link nova@example.com
 ```
+
+The demo accounts are invented, so Steam Guard codes do not arrive there. The 2FA code of the game Hourglass works.
 
 ## Install it
 
@@ -60,6 +74,8 @@ docker compose up -d --build
 docker compose exec app php artisan guard:install --skip-env --email=you@example.com
 ```
 
+For Steam Guard codes, the mailbox of the account must allow IMAP. Gmail, Yahoo and Yandex need an app password. Personal Outlook and Hotmail addresses do not work, because Microsoft no longer accepts passwords over IMAP. See [mailboxes](docs/configuration.md#steam-guard-mailboxes).
+
 ## Documentation
 
 - [Installation](docs/installation.md): server, Docker, updates, backups
@@ -69,6 +85,8 @@ docker compose exec app php artisan guard:install --skip-env --email=you@example
 - [Contributing](CONTRIBUTING.md) and [security reports](SECURITY.md)
 
 Built with Laravel 12, Tailwind CSS and Alpine.js.
+
+Found a bug or have an idea? [Open an issue](https://github.com/Latth/latth-guard/issues).
 
 ## Before you use it
 

@@ -1,10 +1,22 @@
 # LatthGuard
 
+[![CI](https://github.com/Latth/latth-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/Latth/latth-guard/actions/workflows/ci.yml)
+[![MIT lisansı](https://img.shields.io/badge/license-MIT-ffc845)](LICENSE)
+![PHP 8.3+](https://img.shields.io/badge/PHP-8.3%2B-777bb4)
+
 [English](README.md)
 
 Oyun hesabı erişimi satan mağazalar için, kendi sunucunda çalışan bir panel. Müşteri anahtarını girer, hesabını alır ve giriş kodunu kendisi çeker. Gece üçte elle Steam Guard kodu göndermek gerekmez.
 
 ![Ana sayfa: müşteri anahtarını giriyor](docs/images/home.jpg)
+
+## Nasıl çalışır?
+
+1. Mağaza hesabı ekler: oyun, kullanıcı adı, şifre ve giriş kodunun geldiği posta kutusu ya da 2FA anahtarı.
+2. Bir anahtar üretip müşteriye gönderir.
+3. Müşteri anahtarı girer, oyuna giriş yapar, kod istenince düğmeye basar. LatthGuard en yeni Steam Guard postasını okur ya da 2FA kodunu hesaplar ve yalnızca o kodu gösterir.
+
+Müşteri posta kutusunu da 2FA anahtarını da görmez. Şifre sıfırlama gibi hesabı ele geçirmeye yarayan postalar atlanır.
 
 ## Neler yapar?
 
@@ -44,11 +56,13 @@ php artisan db:seed --class=DemoSeeder
 php artisan serve
 ```
 
-http://localhost:8000 adresini aç ve `NOVA-DEMO` anahtarını gir. Panele girmek için bağlantı al:
+`composer setup` birkaç soru sorar: e-postanı yaz, kalanlarda önerilen yanıtları kabul et. http://localhost:8000 adresini aç ve `NOVA-DEMO` anahtarını gir. Panele girmek için bağlantı al:
 
 ```bash
 php artisan guard:login-link nova@example.com
 ```
+
+Demo hesapları uydurma olduğu için onlara Steam Guard kodu gelmez. Hourglass oyununun 2FA kodu çalışır.
 
 ## Kur
 
@@ -62,6 +76,8 @@ docker compose exec app php artisan guard:install --skip-env --email=sen@example
 
 Arayüzün Türkçe açılması için `.env` dosyasında `APP_LOCALE=tr` yap.
 
+Steam Guard kodu için hesabın posta kutusunda IMAP açık olmalı. Gmail, Yahoo ve Yandex uygulama şifresi ister. Kişisel Outlook ve Hotmail adresleri çalışmaz, çünkü Microsoft artık IMAP'te şifre kabul etmiyor. Ayrıntılar: [posta kutuları](docs/configuration.md#steam-guard-mailboxes) (İngilizce).
+
 ## Belgeler
 
 - [Kurulum](docs/installation.md): sunucu, Docker, güncelleme, yedek
@@ -71,6 +87,8 @@ Arayüzün Türkçe açılması için `.env` dosyasında `APP_LOCALE=tr` yap.
 - [Katkı](CONTRIBUTING.md) ve [güvenlik bildirimi](SECURITY.md)
 
 Laravel 12, Tailwind CSS ve Alpine.js ile yazıldı.
+
+Hata mı buldun, fikrin mi var? [Issue aç](https://github.com/Latth/latth-guard/issues).
 
 ## Kullanmadan önce
 
