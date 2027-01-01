@@ -113,6 +113,8 @@ jobs:
           docker compose exec -T app php artisan guard:install --skip-env --no-interaction --demo --email=admin@example.com
           link=$(docker compose exec -T app php artisan guard:login-link admin@example.com | grep -o 'http[^ ]*' | tr -d '\r')
           curl -fsS http://localhost:8000/ | grep -q 'Enter your key'
-          curl -fsSL -c cookies.txt -b cookies.txt "$link" | grep -q 'Generate keys'
+          # The link opens a page with a button; the button logs in
+          token=$(curl -fsS -c cookies.txt -b cookies.txt "$link" | sed -n 's/.*name="_token" value="\([^"]*\)".*/\1/p' | head -1)
+          curl -fsSL -c cookies.txt -b cookies.txt --data-urlencode "_token=$token" "$link" | grep -q 'Generate keys'
       - if: failure()
         run: docker compose logs
