@@ -154,6 +154,8 @@ class DemoSeeder extends Seeder
             $store->reviews()->create(['reviewer_name' => $name, 'rating' => $rating, 'review_text' => $text]);
         }
 
+        $store->update(['contact_email' => 'help@example.com', 'contact_discord' => 'https://discord.gg/example', 'contact_website' => 'https://example.com']);
+
         $store->events()->create(['title' => 'New Year sale', 'content' => "All games are discounted until January 7.\nAsk us for the price list."]);
 
         $reward = PredefinedEvent::whereNotNull('reward_threshold')->firstOrFail();

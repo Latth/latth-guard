@@ -65,6 +65,7 @@ Müşteri posta kutusunu da 2FA anahtarını da görmez. Şifre sıfırlama gibi
 ![Anahtar formu, son satışlar ve oyunlarla mağaza sayfası](docs/images/store.jpg)
 
 - Anahtar formu, son satışlar, öne çıkan oyunlar, eklediğin yorumlar ve aranabilir katalog.
+- Adını, logonu ve sayfa adresini panelden değiştirirsin. WhatsApp, Discord, e-posta ve web sitesi bağlantıların burada ve giriş kodu sayfasında görünür.
 - `/magazan` adresinde, alt alan adında ya da [kendi alan adında](docs/custom-domain.md) açılır.
 
 ### Bayi için

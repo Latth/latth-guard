@@ -1,6 +1,6 @@
 # Store domains
 
-Every store page opens at `https://guard.example.com/my-store`. Two nicer addresses are possible:
+Every store page opens at `https://guard.example.com/my-store`. The store chooses the last part under **Settings > Page address**; the subdomain below changes with it. Two nicer addresses are possible:
 
 - a subdomain: `https://my-store.guard.example.com`
 - the store's own domain: `https://shop.example.net`

@@ -53,6 +53,18 @@ document.addEventListener('change', (event) => {
     if (event.target.matches('[data-autosubmit]')) event.target.form.requestSubmit();
 });
 
+// <input type="file" data-preview="#alan">: seçilen resim kaydetmeden önce alanda görünür
+document.addEventListener('change', (event) => {
+    const [file] = (event.target.matches('[data-preview]') && event.target.files) || [];
+    if (!file) return;
+
+    const image = new Image();
+    image.className = 'size-full object-cover';
+    image.onload = () => URL.revokeObjectURL(image.src);
+    image.src = URL.createObjectURL(file);
+    document.querySelector(event.target.dataset.preview).replaceChildren(image);
+});
+
 // <input data-filter="#liste">: listedeki [data-filter-text] öğelerini süzer
 document.addEventListener('input', (event) => {
     const input = event.target.closest('[data-filter]');

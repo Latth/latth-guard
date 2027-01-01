@@ -65,6 +65,7 @@ The customer never sees the mailbox or the 2FA secret. Mails that could hand ove
 ![Store page with the key form, recent sales and games](docs/images/store.jpg)
 
 - Key form, recent sales, featured games, reviews that you add, and a searchable catalog.
+- Your own name, logo and page address, changed in the panel. WhatsApp, Discord, email and website links are shown here and next to the login code.
 - Opens at `/your-store`, on a subdomain or on [your own domain](docs/custom-domain.md).
 
 ### For dealers

@@ -96,5 +96,11 @@
             <x-heading size="text-lg" :sub="__('Report the problem to the store. Your account details are added for you.')">{{ __('Cannot get in?') }}</x-heading>
             <a href="{{ route('customer.report', $slot ? ['account' => $slot->account_id] : []) }}" class="btn btn-secondary"><x-icon name="flag" />{{ __('Report a problem') }}</a>
         </div>
+        @if($code->store->contactLinks())
+            <div class="card flex flex-col items-start gap-3.5">
+                <x-heading size="text-lg" :sub="__('For questions about your purchase.')">{{ __('Contact :store', ['store' => $code->store->store_name]) }}</x-heading>
+                <x-store-contact :store="$code->store" />
+            </div>
+        @endif
     </div>
 @endsection

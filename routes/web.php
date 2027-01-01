@@ -14,6 +14,7 @@ use App\Http\Controllers\MicrosoftMailboxController;
 use App\Http\Controllers\StoreEventController;
 use App\Http\Controllers\StoreLoginController;
 use App\Http\Controllers\StoreReviewController;
+use App\Http\Controllers\StoreSettingsController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\SuperAdminDealerController;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +44,9 @@ Route::get('/dealer-application', [DealerApplicationController::class, 'showForm
 Route::post('/dealer-application', [DealerApplicationController::class, 'submit'])->middleware('throttle:10,1,dealer.apply.submit')->name('dealer.apply.submit');
 
 Route::get('/api-docs', ApiDocsController::class)->name('api.docs');
+
+// Oturum ve çerez gerekmez; her sayfada istenen resim önbellekten gelsin
+Route::get('/logo/{store}', [StoreSettingsController::class, 'logo'])->whereNumber('store')->withoutMiddleware('web')->name('store.logo');
 
 Route::get('/{slug}', [CustomerController::class, 'showLanding'])->name('customer.store-landing');
 Route::get('/{slug}/games', [CustomerController::class, 'showGames'])->name('customer.games');
@@ -104,6 +108,9 @@ Route::middleware(['admin.auth'])->group(function () {
     Route::post('/store/reviews', [StoreReviewController::class, 'store'])->name('store.reviews.store');
     Route::post('/store/reviews/{review}/toggle', [StoreReviewController::class, 'toggle'])->can('manage', 'review')->name('store.reviews.toggle');
     Route::delete('/store/reviews/{review}', [StoreReviewController::class, 'destroy'])->can('manage', 'review')->name('store.reviews.delete');
+
+    Route::get('/store/settings', [StoreSettingsController::class, 'edit'])->name('store.settings');
+    Route::put('/store/settings', [StoreSettingsController::class, 'update'])->name('store.settings.update');
 
     Route::get('/store/api-keys', [ApiKeyController::class, 'index'])->name('store.api-keys');
     Route::post('/store/api-keys', [ApiKeyController::class, 'store'])->name('store.api-keys.store');

@@ -7,16 +7,24 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Facades\Storage;
 
 /** Satıcı mağaza. Panele giriş yapan kullanıcı da budur. */
 class Store extends Authenticatable
 {
+    /** Yüklenen logoların local diskteki klasörü */
+    public const LOGO_FOLDER = 'logos';
+
     protected $fillable = [
         'parent_store_id',
         'store_name',
         'slug',
         'custom_domain',
-        'img_url',
+        'logo',
+        'contact_email',
+        'contact_whatsapp',
+        'contact_discord',
+        'contact_website',
         'admin_email',
         'superadmin',
         'global_access',
@@ -36,6 +44,31 @@ class Store extends Authenticatable
         'superadmin' => 'boolean',
         'global_access' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::deleted(fn (self $store) => $store->logo && Storage::disk('local')->delete($store->logo));
+    }
+
+    public function logoUrl(): ?string
+    {
+        return $this->logo ? route('store.logo', ['store' => $this->id, 'v' => substr(md5($this->logo), 0, 8)]) : null;
+    }
+
+    /**
+     * Müşterilere gösterilen iletişim bağlantıları.
+     *
+     * @return list<array{0: string, 1: string, 2: string}> ikon, metin, adres
+     */
+    public function contactLinks(): array
+    {
+        return array_values(array_filter([
+            $this->contact_whatsapp ? ['chat', 'WhatsApp', 'https://wa.me/'.$this->contact_whatsapp] : null,
+            $this->contact_discord ? ['users', 'Discord', $this->contact_discord] : null,
+            $this->contact_email ? ['mail', $this->contact_email, 'mailto:'.$this->contact_email] : null,
+            $this->contact_website ? ['globe', parse_url($this->contact_website, PHP_URL_HOST) ?: $this->contact_website, $this->contact_website] : null,
+        ]));
+    }
 
     public function accounts(): HasMany
     {

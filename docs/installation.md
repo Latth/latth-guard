@@ -140,9 +140,11 @@ With Docker: `git pull && docker compose up -d --build`. Migrations run on start
 
 ## Backups
 
-Back up two things, and keep them apart:
+Back up the database and the key, and keep them apart:
 
 - the database (`database/database.sqlite`, or a MySQL/MariaDB dump)
 - `APP_KEY` from `.env`
+
+The logos of the stores are in `storage/app/private/logos` (with Docker, in the `storage` volume).
 
 Account passwords and 2FA keys are encrypted with `APP_KEY`. Without it, a database backup cannot be used.

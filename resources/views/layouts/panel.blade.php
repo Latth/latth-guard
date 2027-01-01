@@ -12,6 +12,7 @@
             ['store.events', 'mega', __('Events'), ['store.events']],
             ['store.reviews', 'star', __('Reviews'), ['store.reviews']],
             ['store.api-keys', 'code', 'API', ['store.api-keys']],
+            ['store.settings', 'sliders', __('Settings'), ['store.settings']],
         ];
         $adminMenu = [
             ['superadmin.dashboard', 'chart', __('Overview'), ['superadmin.dashboard']],

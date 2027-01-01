@@ -90,7 +90,7 @@ class APIController extends Controller
 
         return response()->json([
             'status' => $slot ? 'ok' : 'no_game_attached',
-            'store' => $key->store->only(['slug', 'store_name', 'img_url']),
+            'store' => [...$key->store->only(['slug', 'store_name']), 'img_url' => $key->store->logoUrl()],
             'account' => $slot?->account->toApiResponse(),
             'key' => [
                 ...$key->only(['use_key', 'first_use', 'end_date', 'refresh_get_time', 'max_accounts']),

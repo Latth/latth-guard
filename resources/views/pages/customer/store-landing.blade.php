@@ -102,4 +102,11 @@
             </div>
         </section>
     @endif
+
+    @if($store->contactLinks())
+        <section class="mt-16 flex flex-wrap items-center justify-between gap-5 border-t border-line pt-8">
+            <x-heading size="text-[clamp(24px,3vw,30px)]" :sub="__('Ask before you buy, or when something does not work.')">{{ __('Contact') }}</x-heading>
+            <x-store-contact :store="$store" />
+        </section>
+    @endif
 @endsection
