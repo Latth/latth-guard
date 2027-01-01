@@ -1,0 +1,7 @@
+# CI'daki gizli bilgi taraması. Gitleaks'in bütün kuralları geçerlidir; yalnızca aşağıdaki değer sayılmaz.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Testlerdeki uydurma 2FA anahtarı (base32: TestSecret)"
+regexes = ['''^KRSXG5CTMVRXEZLU$''']
