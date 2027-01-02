@@ -1,4 +1,5 @@
-@extends('layouts.customer')
+{{-- Mağaza adı Sade temada yalnızca mağazanın kendi sayfalarında görünür --}}
+@extends('layouts.customer', ['brandStore' => $look->isPlain() ? null : $code->store])
 
 @section('title', __('Pick a game'))
 
@@ -30,7 +31,7 @@
                 <a href="{{ route('customer.account-details', ['account' => $account->id]) }}" class="flex items-center gap-4 rounded-xl border border-line bg-surface p-3 hover:bg-surface-2">
                     <x-cover :account="$account" :titled="false" class="!w-[58px] shrink-0 !rounded-md" />
                     <span class="flex-1"><strong class="block text-[17px] font-[680]">{{ $account->title }}</strong><span class="text-[14.5px] text-muted">{{ $account->platform_name }}</span></span>
-                    <x-icon name="arrow" class="me-2 text-brass" />
+                    <x-icon name="arrow" class="me-2 text-highlight" />
                 </a>
             @endforeach
         </div>

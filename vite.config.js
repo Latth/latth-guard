@@ -5,7 +5,8 @@ import { defineConfig } from 'vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            // Bir temanın dosyası yalnızca o tema kullanılırken yüklenir
+            input: ['resources/css/app.css', 'resources/css/themes/stage.css', 'resources/css/themes/arena.css', 'resources/css/themes/showcase.css', 'resources/js/app.js'],
             refresh: true,
         }),
         tailwindcss(),

@@ -7,6 +7,7 @@ use App\Models\DealerApplication;
 use App\Models\Notification;
 use App\Models\Platform;
 use App\Models\PredefinedEvent;
+use App\Models\Setting;
 use App\Models\Store;
 use App\Models\StoreEvent;
 use App\Models\StoreReview;
@@ -25,6 +26,7 @@ function victimStore(): array
     $account = makeAccount($store, ['username' => 'victim_user', 'steam_password' => 'victim-pass', 'password' => 'victim-mailpass', 'notes' => 'victim-note', 'totp_secret' => 'VICTIMSECRET2345']);
     makeLinkedLogin($account, ['username' => 'victim-second@example.test', 'password' => 'victim-secondpass', 'totp_secret' => 'VICTIMSECRET2345']);
     $customer = Customer::create(['name' => 'v', 'username' => 'victim_customer', 'password' => 'secret123']);
+    Setting::create(['name' => 'theme', 'value' => 'stage']);
     $key = makeKey($store, ['use_key' => 'VICTIM-KEY', 'customer_id' => $customer->id, 'max_accounts' => 3], $account);
 
     return [$store, [
@@ -46,6 +48,7 @@ function victimStore(): array
         'status' => 3,
         'locale' => 'tr',
         'token' => 'nope',
+        'theme' => 'arena',
     ]];
 }
 

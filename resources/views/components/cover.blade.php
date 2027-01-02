@@ -6,7 +6,7 @@
     $custom = $account?->custom_cover_url;
     $steam = $account?->steam_app_id ? 'https://cdn.cloudflare.steamstatic.com/steam/apps/'.rawurlencode($account->steam_app_id) : null;
     $src = $custom ?: ($steam ? $steam.'/library_600x900_2x.jpg' : null);
-    $isVideo = $custom && preg_match('/\.(webm|mp4|ogg)(\?.*)?$/i', $custom);
+    $isVideo = $account?->hasVideoCover();
     $colors = ['#16404d', '#8e1f2b', '#0e5a6b', '#3b2a6b', '#28174a', '#1d4a30', '#7a3320'];
     $color = $colors[crc32((string) $title) % count($colors)];
 @endphp

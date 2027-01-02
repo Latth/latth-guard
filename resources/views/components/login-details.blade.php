@@ -1,24 +1,32 @@
-{{-- Bir girişin kullanıcı adı ve şifresi; kopyalama ve gösterme düğmeleriyle --}}
-@props(['login'])
+{{-- Bir girişin kullanıcı adı ve şifresi. text: düğmeler ikon yerine yazılı --}}
+@props(['login', 'text' => false])
 
-<dl {{ $attributes->class('border-b border-line') }} x-data="{ shown: false }">
+<dl {{ $attributes->class('login-details') }} x-data="{ shown: false }">
     @if($login->username)
-        <div class="flex items-center gap-2.5 border-t border-line py-4">
+        <div class="login-row">
             <div class="min-w-0 flex-1">
                 <dt class="text-sm text-muted">{{ str_contains($login->username, '@') ? __('Email') : __('Username') }}</dt>
-                <dd class="font-mono text-lg tracking-tight [overflow-wrap:anywhere]">{{ $login->username }}</dd>
+                <dd class="login-value">{{ $login->username }}</dd>
             </div>
-            <x-copy-button :value="$login->username" :label="__('Copy the username')" />
+            @if($text)
+                <x-copy-button :value="$login->username" class="btn-secondary" aria-label="{{ __('Copy the username') }}">{{ __('Copy') }}</x-copy-button>
+            @else
+                <x-copy-button :value="$login->username" :label="__('Copy the username')" />
+            @endif
         </div>
     @endif
     @if($login->password)
-        <div class="flex items-center gap-2.5 border-t border-line py-4">
+        <div class="login-row">
             <div class="min-w-0 flex-1">
                 <dt class="text-sm text-muted">{{ __('Password') }}</dt>
-                <dd class="font-mono text-lg tracking-tight [overflow-wrap:anywhere]"><span x-show="!shown">••••••••••</span><span x-show="shown" x-cloak>{{ $login->password }}</span></dd>
+                <dd class="login-value"><span x-show="!shown">••••••••••</span><span x-show="shown" x-cloak>{{ $login->password }}</span></dd>
             </div>
             <button type="button" class="icon-btn" @click="shown = !shown" :aria-pressed="shown" aria-label="{{ __('Show the password') }}" title="{{ __('Show the password') }}"><x-icon name="eye" /></button>
-            <x-copy-button :value="$login->password" :label="__('Copy the password')" />
+            @if($text)
+                <x-copy-button :value="$login->password" class="btn-secondary" aria-label="{{ __('Copy the password') }}">{{ __('Copy') }}</x-copy-button>
+            @else
+                <x-copy-button :value="$login->password" :label="__('Copy the password')" />
+            @endif
         </div>
     @endif
 </dl>

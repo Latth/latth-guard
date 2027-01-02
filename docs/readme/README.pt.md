@@ -78,6 +78,7 @@ O cliente nunca vê a caixa de e-mail nem a chave secreta 2FA. E-mails da Steam 
 - **Chaves:** Gere até 1.000 chaves de uma vez. Você define o número de jogos, a duração, a espera entre dois códigos e o máximo de códigos por acesso.
 - **Vendas:** Veja os mais vendidos, a atividade recente e os relatos abertos em uma só página.
 - **Sua própria página:** Seu nome, seu logotipo e seus links de contato em `/your-store`, em um subdomínio ou no [seu próprio domínio](../custom-domain.md).
+- **Quatro temas:** Simples, Palco, Arena e Vitrine mudam a aparência de todas as páginas que seus clientes veem. Escolha um no painel, defina a cor de destaque e, se quiser, deixe as lojas escolherem o próprio tema.
 
 ![Página de uma loja com o formulário da chave, vendas recentes e jogos](../images/store.jpg)
 

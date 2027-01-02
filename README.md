@@ -78,6 +78,7 @@ The customer never sees the mailbox or the 2FA secret. Steam and Epic Games mail
 - **Keys:** Generate up to 1,000 keys at once. You set the number of games, the lifetime, the wait between two codes and the most codes per login.
 - **Sales:** See best sellers, recent activity and open reports on one page.
 - **Your own page:** Your name, logo and contact links at `/your-store`, on a subdomain or on [your own domain](docs/custom-domain.md).
+- **Four themes:** Plain, Stage, Arena and Showcase change the look of every page your customers see. Pick one in the panel, choose its accent colour, and let stores choose their own if you want.
 
 ![Store page with the key form, recent sales and games](docs/images/store.jpg)
 

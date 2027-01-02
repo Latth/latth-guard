@@ -3,8 +3,7 @@
 @section('title', $store->store_name)
 
 @section('nav')
-    <a href="{{ route('customer.games', $store->slug) }}" class="hidden min-h-11 items-center px-2 text-[15px] font-semibold md:inline-flex">{{ __('Games') }}</a>
-    <a href="#how" class="hidden min-h-11 items-center px-2 text-[15px] font-semibold md:inline-flex">{{ __('How it works') }}</a>
+    @include('includes.store-nav')
 @endsection
 
 @section('content')
@@ -24,7 +23,7 @@
 
     @if($recentSales->isNotEmpty())
         <div class="mt-11 flex items-center gap-8 overflow-x-auto [scrollbar-width:none] border-y border-line py-3.5">
-            <span class="text-[15px] font-[650] whitespace-nowrap text-brass">{{ __('Recent sales') }}</span>
+            <span class="text-[15px] font-[650] whitespace-nowrap text-highlight">{{ __('Recent sales') }}</span>
             @foreach($recentSales as $sale)
                 <span class="inline-flex items-center gap-2.5 text-[15px] whitespace-nowrap">
                     <x-cover :account="$sale['account']" :title="$sale['title']" :titled="false" class="!w-6 shrink-0 !rounded-sm" />
@@ -52,13 +51,9 @@
     <section id="how" class="mt-[74px] grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-11">
         <h2 class="display text-[clamp(30px,4vw,38px)] !leading-[1.05]">{{ __('Playing in three steps') }}</h2>
         <ol>
-            @foreach([
-                [__('Enter your key'), __('Paste the code you got with your purchase into the box above.')],
-                [__('Pick your game and sign in'), __('The username and password appear on the screen. Use them in the launcher.')],
-                [__('Get the login code'), __('When the launcher asks for a code, press the button to get it.')],
-            ] as [$title, $text])
+            @foreach($steps as [$title, $text])
                 <li class="flex gap-5 border-t border-line py-[18px]">
-                    <span class="display min-w-7 text-3xl !leading-[1.1] text-brass">{{ $loop->iteration }}</span>
+                    <span class="display min-w-7 text-3xl !leading-[1.1] text-highlight">{{ $loop->iteration }}</span>
                     <span><strong class="block text-lg font-[680]">{{ $title }}</strong><span class="text-muted">{{ $text }}</span></span>
                 </li>
             @endforeach

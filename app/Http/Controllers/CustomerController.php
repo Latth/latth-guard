@@ -12,12 +12,14 @@ use App\Models\LicenseKey;
 use App\Models\Notification;
 use App\Models\Store;
 use App\Services\KeyService;
+use App\Services\ThemeService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 
 class CustomerController extends Controller
 {
-    public function __construct(private KeyService $keys) {}
+    public function __construct(private KeyService $keys, private ThemeService $themes) {}
 
     public function index()
     {
@@ -25,9 +27,15 @@ class CustomerController extends Controller
         $key = LicenseKey::firstWhere('use_key', session('customer_code_info.use_key'));
         $lastGames = $key?->isUsable() ? $key->gameTitles() : null;
 
-        $covers = Account::showcase(5);
-
-        return view('pages.customer.index', compact('lastGames', 'covers'));
+        return $this->themed('home', null, [
+            'lastGames' => $lastGames,
+            'covers' => Account::showcase(5),
+            'steps' => [
+                [__('Enter your key'), __('The code is in the message from your seller.')],
+                [__('Pick your game'), __('You see the games your key opens.')],
+                [__('Get the login code'), __('If Steam or Rockstar asks for a code, you get it here.')],
+            ],
+        ]);
     }
 
     public function show(Request $request)
@@ -49,7 +57,7 @@ class CustomerController extends Controller
             $slot->setRelation('licenseKey', $code);
         }
 
-        return view('pages.customer.details', [
+        return $this->themed('account', $code->store, [
             'code' => $code,
             'slots' => $slots,
             'slot' => $slot,
@@ -71,7 +79,9 @@ class CustomerController extends Controller
         $boundAccountIds = $code->slots()->pluck('account_id')->filter()->values()->all();
         $accounts = $code->store->sellableAccounts()->map->onlyGameDetails();
 
-        return view('pages.customer.game-select', compact('accounts', 'code', 'slotCount', 'boundAccountIds'));
+        $look = $this->themes->look($code->store);
+
+        return view('pages.customer.game-select', compact('accounts', 'code', 'slotCount', 'boundAccountIds', 'look'));
     }
 
     public function report(Request $request)
@@ -80,7 +90,9 @@ class CustomerController extends Controller
         $accounts = $code->slots()->with('account')->get()->pluck('account')->filter();
         $account = $accounts->firstWhere('id', $request->integer('account')) ?? $accounts->first();
 
-        return view('pages.customer.report', compact('account', 'code'));
+        $look = $this->themes->look($code->store);
+
+        return view('pages.customer.report', compact('account', 'code', 'look'));
     }
 
     public function storeReport(StoreReportRequest $request)
@@ -177,7 +189,7 @@ class CustomerController extends Controller
         $announcements = $store->events()->where('status', 1)->latest()->get()->map(fn ($event) => [$event->title, $event->content])
             ->concat($activeEvents->whereNull('reward_threshold')->map(fn ($event) => [__($event->title), __($event->description)]));
 
-        return view('pages.customer.store-landing', [
+        return $this->themed('store', $store, [
             'store' => $store,
             'totalGames' => $accounts->count(),
             'featuredGames' => $featuredGames,
@@ -185,6 +197,11 @@ class CustomerController extends Controller
             'reviews' => $store->reviews()->where('status', 1)->latest()->get(),
             'activeEvents' => $activeEvents,
             'announcements' => $announcements,
+            'steps' => [
+                [__('Enter your key'), __('Paste the code you got with your purchase into the box above.')],
+                [__('Pick your game and sign in'), __('The username and password appear on the screen. Use them in the launcher.')],
+                [__('Get the login code'), __('When the launcher asks for a code, press the button to get it.')],
+            ],
         ]);
     }
 
@@ -195,7 +212,17 @@ class CustomerController extends Controller
         // Herkese açık sayfa: kullanıcı adı, e-posta ve notlar gönderilmez
         $accounts = $store->sellableAccounts()->map->onlyGameDetails();
 
-        return view('pages.customer.games', compact('accounts', 'store'));
+        $look = $this->themes->look($store);
+
+        return view('pages.customer.games', compact('accounts', 'store', 'look'));
+    }
+
+    /** Her temada ayrı yazılmış sayfa: resources/views/themes/<tema>/<ad>. Mağaza verilirse onun teması geçerlidir. */
+    private function themed(string $name, ?Store $store, array $data): View
+    {
+        $look = $this->themes->look($store);
+
+        return view($look->view($name), [...$data, 'look' => $look]);
     }
 
     /** Müşterinin girdiği anahtar. Yoksa veya artık geçersizse ana sayfaya döndürür. */

@@ -73,14 +73,14 @@
                                     <input type="hidden" name="slot_id" value="{{ $slot->id }}">
                                     <button type="submit" class="block w-full text-start" aria-label="{{ __('Open :game', ['game' => $slot->account->title]) }}">
                                         <x-cover :account="$slot->account" />
-                                        <span class="flex min-h-10 items-center justify-between text-[14.5px] font-[650] text-brass">{{ __('Open') }}<x-icon name="arrow" size="15" /></span>
+                                        <span class="flex min-h-10 items-center justify-between text-[14.5px] font-[650] text-highlight">{{ __('Open') }}<x-icon name="arrow" size="15" /></span>
                                     </button>
                                 </form>
                             @endforeach
                             @if($key->max_accounts > $key->slots->count())
                                 <form method="POST" action="{{ route('customer.enter-key', $key) }}">
                                     @csrf
-                                    <button type="submit" class="flex aspect-[2/3] w-full flex-col items-center justify-center gap-2.5 rounded-lg border-2 border-dashed border-dash text-[15px] font-[650] hover:border-brass"><x-icon name="plus" size="24" class="text-brass" />{{ __('Add a game') }}</button>
+                                    <button type="submit" class="flex aspect-[2/3] w-full flex-col items-center justify-center gap-2.5 rounded-lg border-2 border-dashed border-dash text-[15px] font-[650] hover:border-brass"><x-icon name="plus" size="24" class="text-highlight" />{{ __('Add a game') }}</button>
                                 </form>
                             @endif
                         </div>
@@ -91,7 +91,7 @@
             @endforeach
         </section>
     @empty
-        <div class="flex flex-wrap items-center gap-[50px] rounded-[14px] border-2 border-dashed border-dash p-6 md:p-11">
+        <div class="flex flex-wrap items-center gap-[50px] rounded-box border-2 border-dashed border-dash p-6 md:p-11">
             <div aria-hidden="true" class="hidden w-[330px] gap-3 md:flex">
                 @foreach(['mt-6', '', 'mt-6'] as $class)
                     <span class="{{ $class }} aspect-[2/3] flex-1 rounded-lg border-2 border-dashed border-dash"></span>

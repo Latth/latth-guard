@@ -3,12 +3,14 @@ import accountForm from './account-form';
 import codeBox from './code-box';
 import keyGenerator from './key-generator';
 import microsoftMailbox from './microsoft-mailbox';
+import slideshow from './slideshow';
 import { copyText } from './copy';
 
 Alpine.data('accountForm', accountForm);
 Alpine.data('codeBox', codeBox);
 Alpine.data('keyGenerator', keyGenerator);
 Alpine.data('microsoftMailbox', microsoftMailbox);
+Alpine.data('slideshow', slideshow);
 Alpine.start();
 
 // Sayfalarda satır içi JavaScript yoktur; davranışlar data-* öznitelikleriyle bağlanır.
@@ -83,12 +85,12 @@ document.addEventListener('input', (event) => {
     if (empty) empty.hidden = visible > 0;
 });
 
-// Kapak yüklenmezse yedeğe geçer, o da yoksa alttaki yazılı kapak görünür
+// Kapak yüklenmezse sıradaki yedeğe geçer (data-fallback="adres adres"), o da yoksa alttaki yazılı kapak görünür
 function useFallbackCover(image) {
-    const fallback = image.dataset.fallback;
+    const [fallback, ...others] = (image.dataset.fallback || '').split(' ');
 
     if (fallback) {
-        delete image.dataset.fallback;
+        image.dataset.fallback = others.join(' ');
         image.src = fallback;
     } else {
         image.remove();
@@ -97,6 +99,14 @@ function useFallbackCover(image) {
 
 document.addEventListener('error', (event) => event.target.matches?.('img[data-cover]') && useFallbackCover(event.target), true);
 document.querySelectorAll('img[data-cover]').forEach((image) => image.complete && image.naturalWidth === 0 && image.src && useFallbackCover(image));
+
+// Tema ayarında ya da ziyaretçinin cihazında hareket kapalıysa video kapaklar ilk karede durur
+if (document.documentElement.dataset.motion === 'off' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('video[autoplay]').forEach((video) => {
+        video.autoplay = false;
+        video.pause();
+    });
+}
 
 // <details data-popover>: dışına tıklanınca ya da Esc ile kapanır
 function closePopovers(except) {

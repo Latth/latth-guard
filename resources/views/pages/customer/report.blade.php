@@ -1,4 +1,4 @@
-@extends('layouts.customer')
+@extends('layouts.customer', ['brandStore' => $look->isPlain() ? null : $code->store])
 
 @section('title', __('Report a problem'))
 

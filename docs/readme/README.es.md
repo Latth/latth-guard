@@ -78,6 +78,7 @@ El cliente nunca ve el buzón ni la clave secreta 2FA. Se omiten los correos de 
 - **Claves:** Genera hasta 1.000 claves de una vez. Tú fijas el número de juegos, la duración, la espera entre dos códigos y el máximo de códigos por acceso.
 - **Ventas:** Mira los más vendidos, la actividad reciente y los informes abiertos en una sola página.
 - **Tu propia página:** Tu nombre, tu logotipo y tus enlaces de contacto en `/your-store`, en un subdominio o en [tu propio dominio](../custom-domain.md).
+- **Cuatro temas:** Sencillo, Escenario, Arena y Escaparate cambian el aspecto de todas las páginas que ven tus clientes. Elige uno en el panel, decide su color de acento y, si quieres, deja que las tiendas elijan el suyo.
 
 ![Página de una tienda con el formulario de la clave, las ventas recientes y los juegos](../images/store.jpg)
 

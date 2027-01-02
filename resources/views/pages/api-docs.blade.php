@@ -1,4 +1,4 @@
-@extends('layouts.customer')
+@extends('layouts.customer', ['look' => new \App\Utils\Look])
 
 @section('title', 'API')
 

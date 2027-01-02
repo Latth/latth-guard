@@ -44,6 +44,7 @@ The app does NOT use the default `User` model for auth. The auth provider is `St
 - **DealerApplication**, **StoreAccountAccess** — Dealer sign-up requests, and which parent-store accounts a dealer may sell (`enabled`, `max_keys`).
 - **Notification** — System-wide notices (soft deleted). `public` controls customer visibility, `status` gates display.
 - **Language** — A language changed or added in the panel. `texts` holds only the changed texts; a shipped language has no record until something is changed. Use `LanguageService`, never this model directly.
+- **Setting** — A choice of the owner made in the panel (`name`, `value`). Use `ThemeService`, never this model directly.
 - **StoreEvent**, **PredefinedEvent**, **StorePredefinedEvent**, **StoreReview** — Store landing and customer page content.
 - **AccountReport** — Customer-submitted problem reports. Has `problem` (see `PROBLEMS`), `urgency` (1 low, 2 normal, 3 high), `description`, `contact`, `purchase_source`, `status` (1 new, 2 in progress, 3 resolved).
 
@@ -60,6 +61,7 @@ Business rules live here; the panel, the customer pages and the API all call the
 - **LoginMailService** — Reads the login code from the mailbox of a login over IMAP, or through MicrosoftMailService. What differs per service (sender, validity, marker) is in `app/Enums/LoginService.php`; a new service is added there
 - **MicrosoftMailService** — Outlook/Hotmail: device code sign-in (`MicrosoftMailboxController`), token refresh, reading mails with Microsoft Graph. Needs `GUARD_MICROSOFT_CLIENT_ID`. A Steam mail without headers is skipped, because the header tells recovery mails apart. It works on a `Mailbox`: `token` empty but `address` set = connection lost
 - **RewardService** — "Buy X, get 1 free" campaign progress and claims
+- **ThemeService** — The theme of the customer pages: `site()`, `options($theme)` (accent, motion), `storesChoose()`, the preview of a logged-in store (session), and `look($store)`, the `App\Utils\Look` that the layouts use
 - **LanguageService** — The languages (`all()`, `active()`), the default, and the texts: `source()` is every text with its English, `shipped()` comes from `lang/`, `changes()` from the panel, `translations()` is both together
 
 A broken rule throws `App\Exceptions\KeyException`. `bootstrap/app.php` turns it into JSON for the API or `back()->with('error')` for web pages, so controllers do not catch it. Show messages with `@include('includes.flash')`.
@@ -77,6 +79,7 @@ Ownership is checked on the route, not in the controller: `->can('manage', 'acco
 - **GuardController** — Customer code requests, Steam store search proxy, and which second login Steam names for a game
 - **APIController** — External API. `AuthenticateApiKey` checks `Authorization: Bearer`, the key status and `allowed_domain`, then stores the key in `$request->attributes->get('apiKey')`. See `docs/api.md`
 - **LanguageController** — Languages and their texts: editing, adding, the default, language file download and upload
+- **ThemeController** — Themes page of the super admin (theme, options, whether stores choose) and the preview a store sees
 - **SuperAdminController** — Global store management (toggle `global_access`, delete), notifications, platforms. **SuperAdminDealerController** — dealers, their limits and account access
 
 ### Login Code Flow
@@ -116,6 +119,17 @@ Blade, Tailwind v4 and Alpine, bundled by Vite; nothing is loaded from a CDN.
 - **Components** (`resources/views/components/`): `x-field`, `x-icon`, `x-cover`, `x-game`, `x-copy-button`, `x-delete-button`... Look here before writing markup. Colours and component classes (`btn`, `card`, `split-card`, `data-table`) are in `resources/css/app.css`.
 - **JavaScript:** no inline handlers (`onclick` etc.; a test checks this). Simple behaviour comes from `data-*` attributes in `resources/js/app.js` (`data-copy`, `data-confirm`, `data-once`, `data-autosubmit`, `data-filter`). Larger parts are the Alpine components `codeBox`, `keyGenerator`, `accountForm` and `microsoftMailbox`, which get their options through `{{ Js::from($options) }}`.
 - In Blade write `x-on:error`, not `@error`: the short form is a Blade directive.
+
+### Themes
+
+`App\Enums\Theme` lists the themes: `plain`, `stage`, `arena`, `showcase`. They change only the customer pages; the panel always looks the same. A store may have its own (`stores.theme`), used only while the super admin allows it.
+
+- Each theme has the views `home`, `store`, `account` and `code-box` in `resources/views/themes/{theme}/`. `CustomerController::themed()` picks them. All other customer pages are shared and get their look from the stylesheet, so style them with the classes in `app.css` and the colour tokens, not with fixed colours.
+- `resources/css/themes/{theme}.css` is loaded after `app.css`, on pages of that theme only, and overrides its tokens; `plain` has no file. A utility class in a view beats component CSS.
+- Parts that are the same in every theme are in `resources/views/includes/` (`account-logins`, `account-summary`, `game-tabs`, `store-nav`...). Put behaviour there, never in one theme only.
+- Motion off (`$look->motion`, `data-motion="off"` on `<html>`) means nothing moves by itself: slides, the ticker and video covers. New movement must respect it and `prefers-reduced-motion`.
+- Accent colours are a fixed list with a readable text colour (`ink`) and a `highlight` for text on the ground. `ThemeTest` checks their contrast and opens every customer page in every theme.
+- A new theme needs: a case in the enum, the four views, the stylesheet in `vite.config.js`, a 1080×600 picture in `public/images/themes/`, and its name and description in every `lang/*.json`.
 
 ### Languages
 

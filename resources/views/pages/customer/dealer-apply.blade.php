@@ -9,7 +9,7 @@
             <p class="mb-7 max-w-[460px] text-lg text-muted">{{ __('We provide the game accounts. You create keys and sell them on your own page.') }}</p>
             <ul class="max-w-[460px]">
                 @foreach(['store' => __('A store page with your own name and address'), 'key' => __('Create keys within your quota'), 'chart' => __('Follow your sales and usage')] as $icon => $text)
-                    <li class="flex gap-3.5 border-t border-line py-[15px] text-[16.5px]"><x-icon :name="$icon" size="20" class="mt-0.5 text-brass" />{{ $text }}</li>
+                    <li class="flex gap-3.5 border-t border-line py-[15px] text-[16.5px]"><x-icon :name="$icon" size="20" class="mt-0.5 text-highlight" />{{ $text }}</li>
                 @endforeach
             </ul>
         </div>

@@ -1,18 +1,26 @@
-{{-- Müşteri sayfaları. $brandStore verilirse üst bölümde uygulama yerine mağaza görünür. --}}
+{{--
+    Müşteri sayfaları. look: sayfanın teması; verilmezse sitenin teması.
+    brandStore: üst bölümde uygulama yerine mağaza görünür. bleed: içerik ekranın kenarlarına kadar uzanır.
+--}}
 @extends('layouts.base')
 
+@php
+    $look ??= app(\App\Services\ThemeService::class)->look();
+    $brandStore ??= null;
+    $bleed ??= false;
+@endphp
+
 @section('body')
-    @php $brandStore ??= null; @endphp
-    <div class="flex min-h-svh flex-col">
-        <header class="mx-auto flex w-full max-w-[1180px] items-center justify-between gap-2 px-4 py-4 sm:gap-3 md:px-6">
+    <div class="site">
+        <header class="site-header">
             @if($brandStore)
-                <a href="{{ route('customer.store-landing', $brandStore->slug) }}" class="display inline-flex min-h-11 min-w-0 items-center gap-2.5 text-lg sm:gap-3 sm:text-xl">
+                <a href="{{ route('customer.store-landing', $brandStore->slug) }}" class="site-brand display">
                     <x-store-avatar :store="$brandStore" /><span class="truncate">{{ $brandStore->store_name }}</span>
                 </a>
             @else
                 <x-brand />
             @endif
-            <nav aria-label="{{ __('Main menu') }}" class="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            <nav aria-label="{{ __('Main menu') }}" class="site-nav">
                 @yield('nav')
                 @auth('customer')
                     <a href="{{ route('customer.my-games') }}" class="btn min-h-11" aria-label="{{ __('My games') }}"><x-icon name="user" /><span class="hidden sm:inline">{{ __('My games') }}</span></a>
@@ -23,16 +31,19 @@
             </nav>
         </header>
 
-        <main class="mx-auto flex w-full max-w-[1180px] flex-1 flex-col px-4 pt-6 pb-16 md:px-6">
+        <main @class(['site-main', 'is-bleed' => $bleed])>
             @if(session()->hasAny(['success', 'error']))
-                <div class="mb-6">@include('includes.flash')</div>
+                <div @class(['mb-6', 'wrap' => $bleed])>@include('includes.flash')</div>
             @endif
             @yield('content')
         </main>
 
-        <footer class="mx-auto flex w-full max-w-[1180px] flex-wrap justify-between gap-3 border-t border-line px-4 pt-6 pb-8 text-sm text-muted md:px-6">
+        <footer class="site-footer" id="contact">
             @if($brandStore)
                 <span>© {{ date('Y') }} {{ $brandStore->store_name }}</span>
+                @unless($look->isPlain())
+                    <x-store-contact :store="$brandStore" />
+                @endunless
                 <span>{{ __('Powered by') }} <a href="{{ route('home') }}" class="link">{{ config('app.name') }}</a></span>
             @else
                 <span>© {{ date('Y') }} @if($url = config('guard.footer_url'))<a href="{{ $url }}" class="link">{{ config('app.name') }}</a>@else{{ config('app.name') }}@endif</span>
@@ -43,4 +54,13 @@
             @endif
         </footer>
     </div>
+
+    @if($look->isPreview)
+        <form method="POST" action="{{ route('store.theme-preview.end') }}" class="preview-bar">
+            @csrf
+            @method('DELETE')
+            <span>{{ __('You are trying the :name theme. Only you see it.', ['name' => $look->theme->label()]) }}</span>
+            <button type="submit">{{ __('Back to the panel') }}</button>
+        </form>
+    @endif
 @endsection

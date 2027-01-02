@@ -35,13 +35,9 @@
     </div>
 
     <ol class="mt-14 grid gap-7 md:grid-cols-3">
-        @foreach([
-            [__('Enter your key'), __('The code is in the message from your seller.')],
-            [__('Pick your game'), __('You see the games your key opens.')],
-            [__('Get the login code'), __('If Steam or Rockstar asks for a code, you get it here.')],
-        ] as [$title, $text])
+        @foreach($steps as [$title, $text])
             <li class="flex items-start gap-3.5">
-                <span class="display min-w-[26px] text-3xl !leading-none text-brass">{{ $loop->iteration }}</span>
+                <span class="display min-w-[26px] text-3xl !leading-none text-highlight">{{ $loop->iteration }}</span>
                 <span><strong class="block text-[17px] font-[680]">{{ $title }}</strong><span class="text-muted">{{ $text }}</span></span>
             </li>
         @endforeach

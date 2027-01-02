@@ -78,6 +78,7 @@ Müşteri posta kutusunu da 2FA anahtarını da görmez. Steam ve Epic Games'in 
 - **Anahtarlar:** Tek seferde 1.000 anahtara kadar üret. Oyun sayısını, süreyi, iki kod arasındaki beklemeyi ve giriş başına en fazla kod sayısını sen belirlersin.
 - **Satışlar:** Çok satanları, son hareketleri ve açık raporları tek sayfada gör.
 - **Kendi sayfan:** Adın, logon ve iletişim bağlantıların `/your-store` gibi bir adreste, alt alan adında ya da [kendi alan adında](../custom-domain.md).
+- **Dört tema:** Sade, Sahne, Arena ve Vitrin, müşterinin gördüğü bütün sayfaların görünümünü değiştirir. Panelden birini seç, vurgu rengini belirle; istersen mağazalar kendi temasını seçsin.
 
 ![Anahtar formu, son satışlar ve oyunlarla mağaza sayfası](../images/store.jpg)
 

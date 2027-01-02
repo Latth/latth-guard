@@ -83,6 +83,27 @@ class Account extends Model
         return Attribute::get(fn () => $this->steam_password);
     }
 
+    /**
+     * Oyunun geniş görselleri, en iyisi önde: biri yüklenmezse sıradaki denenir. Temaların arka planlarında kullanılır.
+     *
+     * @return list<string>
+     */
+    public function wideCovers(): array
+    {
+        $steam = $this->steam_app_id ? 'https://cdn.cloudflare.steamstatic.com/steam/apps/'.rawurlencode($this->steam_app_id) : null;
+
+        return array_values(array_filter([
+            $steam ? $steam.'/library_hero.jpg' : null,
+            $this->hasVideoCover() ? null : $this->custom_cover_url,
+            $steam ? $steam.'/header.jpg' : null,
+        ]));
+    }
+
+    public function hasVideoCover(): bool
+    {
+        return (bool) preg_match('/\.(webm|mp4|ogg)(\?.*)?$/i', (string) $this->custom_cover_url);
+    }
+
     /** Ana sayfa ve giriş sayfalarında görünen kapaklar: en son eklenen, kapağı olan herkese açık oyunlar. */
     public static function showcase(int $count): Collection
     {

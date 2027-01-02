@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\Theme;
+use App\Services\ThemeService;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +38,8 @@ class StoreSettingsRequest extends FormRequest
             'contact_whatsapp' => ['nullable', 'regex:/^[1-9][0-9]{7,14}$/'],
             'contact_discord' => ['nullable', 'string', 'max:255', 'regex:#^https://(www\.)?(discord\.gg|discord\.com)/[\w./-]+$#'],
             'contact_website' => 'nullable|string|max:255|url:http,https',
+            // Seçim kapalıyken gönderilse de kaydedilmez; eski seçim de silinmez
+            'theme' => app(ThemeService::class)->storesChoose() ? ['nullable', Rule::enum(Theme::class)] : 'exclude',
         ];
     }
 

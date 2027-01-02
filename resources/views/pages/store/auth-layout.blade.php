@@ -1,4 +1,5 @@
-@extends('layouts.customer')
+{{-- Panel girişi panel gibi görünür, sitenin temasını kullanmaz --}}
+@extends('layouts.customer', ['look' => new \App\Utils\Look])
 
 @section('content')
     <div class="mx-auto flex w-full max-w-[470px] flex-col gap-7 py-4 md:py-8">

@@ -78,6 +78,7 @@ Il cliente non vede mai la casella né la chiave segreta 2FA. Le mail di Steam e
 - **Chiavi:** Genera fino a 1.000 chiavi alla volta. Decidi tu il numero di giochi, la durata, l'attesa tra due codici e il massimo di codici per accesso.
 - **Vendite:** Vedi i più venduti, l'attività recente e le segnalazioni aperte in una sola pagina.
 - **La tua pagina:** Il tuo nome, il tuo logo e i tuoi contatti su `/your-store`, su un sottodominio o sul [tuo dominio](../custom-domain.md).
+- **Quattro temi:** Semplice, Palcoscenico, Arena e Vetrina cambiano l'aspetto di tutte le pagine che vedono i tuoi clienti. Scegline uno nel pannello, imposta il colore d'accento e, se vuoi, lascia che i negozi scelgano il proprio.
 
 ![Pagina di un negozio con il modulo della chiave, le vendite recenti e i giochi](../images/store.jpg)
 

@@ -78,6 +78,7 @@ Der Kunde sieht weder das Postfach noch den 2FA-Schlüssel. Mails von Steam und 
 - **Schlüssel:** Erstelle bis zu 1.000 Schlüssel auf einmal. Du bestimmst die Zahl der Spiele, die Laufzeit, die Wartezeit zwischen zwei Codes und die Höchstzahl der Codes pro Anmeldung.
 - **Verkäufe:** Bestseller, letzte Aktivitäten und offene Meldungen siehst du auf einer Seite.
 - **Deine eigene Seite:** Dein Name, dein Logo und deine Kontaktlinks unter `/your-store`, auf einer Subdomain oder auf [deiner eigenen Domain](../custom-domain.md).
+- **Vier Designs:** Schlicht, Bühne, Arena und Schaufenster ändern das Aussehen aller Seiten, die deine Kunden sehen. Wähle eines im Panel, bestimme die Akzentfarbe und lass Shops auf Wunsch ihr eigenes wählen.
 
 ![Seite eines Shops mit Schlüsselformular, letzten Verkäufen und Spielen](../images/store.jpg)
 

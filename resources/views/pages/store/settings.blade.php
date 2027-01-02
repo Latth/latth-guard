@@ -58,8 +58,38 @@
             </div>
         </section>
 
+        @if($themes->storesChoose())
+            <section class="form-section">
+                <x-heading size="text-[19px]" :sub="__('How your store page and the pages of your keys look.')">{{ __('Theme') }}</x-heading>
+                <div class="flex min-w-0 flex-col gap-2.5" role="radiogroup" aria-label="{{ __('Theme') }}">
+                    <label class="choice">
+                        <input type="radio" name="theme" value="" @checked(! old('theme', $store->theme))>
+                        <span>{{ __('Same as the site') }}<span class="block text-sm font-normal text-muted">{{ $themes->site()->label() }}</span></span>
+                    </label>
+                    @foreach(App\Enums\Theme::cases() as $theme)
+                        <div class="flex items-center gap-2.5">
+                            <label class="choice min-w-0 flex-1">
+                                <input type="radio" name="theme" value="{{ $theme->value }}" @checked(old('theme', $store->theme) === $theme->value)>
+                                <img src="{{ $theme->preview() }}" alt="" width="108" height="60" loading="lazy" class="h-auto w-[108px] shrink-0 rounded-sm">
+                                <span class="min-w-0">{{ $theme->label() }}<span class="block text-sm font-normal text-muted max-sm:hidden">{{ $theme->description() }}</span></span>
+                            </label>
+                            <button type="submit" form="preview-{{ $theme->value }}" class="btn btn-secondary" aria-label="{{ __('Preview :name', ['name' => $theme->label()]) }}">{{ __('Preview') }}</button>
+                        </div>
+                    @endforeach
+                    @error('theme')<p class="hint !text-coral" role="alert">{{ $message }}</p>@enderror
+                </div>
+            </section>
+        @endif
+
         <div class="border-t border-line pt-6">
             <button type="submit" class="btn btn-primary btn-lg">{{ __('Save') }}</button>
         </div>
     </form>
+
+    {{-- Önizleme düğmeleri ayrı formlardır; ayar formu kaydedilmez --}}
+    @if($themes->storesChoose())
+        @foreach(App\Enums\Theme::cases() as $theme)
+            <form method="POST" action="{{ route('store.theme-preview', $theme) }}" id="preview-{{ $theme->value }}" hidden>@csrf</form>
+        @endforeach
+    @endif
 @endsection

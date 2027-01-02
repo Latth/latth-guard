@@ -32,6 +32,7 @@ class Store extends Authenticatable
         'generated_count',
         'ref_code',
         'tier',
+        'theme',
     ];
 
     protected $attributes = [

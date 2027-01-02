@@ -11,6 +11,7 @@ use App\Models\StoreEvent;
 use App\Models\StoreReview;
 use App\Policies\StoreRecordPolicy;
 use App\Services\LanguageService;
+use App\Services\ThemeService;
 use App\Utils\LanguageLoader;
 use App\Utils\SqliteConnection;
 use Illuminate\Database\Connection;
@@ -32,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Panelde düzenlenen metinler lang/ klasöründekilerin yerine geçer
         $this->app->scoped(LanguageService::class);
+        $this->app->scoped(ThemeService::class);
         $this->app->extend('translation.loader', fn (FileLoader $loader, $app) => new LanguageLoader($app['files'], $loader->paths()));
     }
 

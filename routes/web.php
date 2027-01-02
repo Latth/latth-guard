@@ -19,6 +19,7 @@ use App\Http\Controllers\StoreReviewController;
 use App\Http\Controllers\StoreSettingsController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\SuperAdminDealerController;
+use App\Http\Controllers\ThemeController;
 use App\Services\LanguageService;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
@@ -121,6 +122,10 @@ Route::middleware(['admin.auth'])->group(function () {
     Route::get('/store/settings', [StoreSettingsController::class, 'edit'])->name('store.settings');
     Route::put('/store/settings', [StoreSettingsController::class, 'update'])->name('store.settings.update');
 
+    // Tema, yalnızca bu oturumda görünür
+    Route::post('/store/theme-preview/{theme}', [ThemeController::class, 'preview'])->name('store.theme-preview');
+    Route::delete('/store/theme-preview', [ThemeController::class, 'endPreview'])->name('store.theme-preview.end');
+
     Route::get('/store/api-keys', [ApiKeyController::class, 'index'])->name('store.api-keys');
     Route::post('/store/api-keys', [ApiKeyController::class, 'store'])->name('store.api-keys.store');
     Route::put('/store/api-keys/{apiKey}/toggle', [ApiKeyController::class, 'toggle'])->can('manage', 'apiKey')->name('store.api-keys.toggle');
@@ -155,6 +160,11 @@ Route::middleware(['admin.auth', 'superadmin.auth'])->prefix('superadmin')->grou
     Route::put('/languages/{locale}/default', [LanguageController::class, 'makeDefault'])->name('superadmin.languages.default');
     Route::get('/languages/{locale}/file', [LanguageController::class, 'download'])->name('superadmin.languages.download');
     Route::post('/languages/{locale}/file', [LanguageController::class, 'upload'])->name('superadmin.languages.upload');
+
+    Route::get('/themes', [ThemeController::class, 'index'])->name('superadmin.themes');
+    Route::put('/themes/stores', [ThemeController::class, 'toggleStores'])->name('superadmin.themes.stores');
+    Route::put('/themes/{theme}', [ThemeController::class, 'use'])->name('superadmin.themes.use');
+    Route::put('/themes/{theme}/options', [ThemeController::class, 'updateOptions'])->name('superadmin.themes.options');
 
     // Bayi yönetimi: yalnızca kendi bayisi, başvurusu ve hesabı
     Route::post('/ref-code/generate', [SuperAdminDealerController::class, 'generateRefCode'])->name('superadmin.dealer.generate-ref');

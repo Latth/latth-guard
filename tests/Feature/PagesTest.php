@@ -35,7 +35,7 @@ test('store panel pages open', function () {
     takeCode($key->slots()->sole(), 'linked', 'totp', null);
     $this->actingAs($this->store);
 
-    foreach (['dashboard', 'accounts', 'accounts?search=Game', 'accounts/reports?status=1', 'codes?status=expired', 'accounts/reports?search=x', 'api-keys', 'codes', 'codes?search=A', "codes/{$key->id}/edit", "accounts/{$this->account->id}/edit", 'events', 'reviews', 'generate-codes', 'accounts/download-json'] as $page) {
+    foreach (['dashboard', 'accounts', 'accounts?search=Game', 'accounts/reports?status=1', 'codes?status=expired', 'accounts/reports?search=x', 'api-keys', 'settings', 'codes', 'codes?search=A', "codes/{$key->id}/edit", "accounts/{$this->account->id}/edit", 'events', 'reviews', 'generate-codes', 'accounts/download-json'] as $page) {
         $this->get('/store/'.$page)->assertOk();
     }
     $this->get('/store/add-account')->assertOk()->assertSee('PlayStation');
@@ -47,7 +47,7 @@ test('super admin pages open', function () {
     makeKey($dealer, ['customer_id' => $customer->id, 'use_key' => 'BUYER-KEY']);
     $this->actingAs($this->store);
 
-    foreach (['dashboard', 'stores', 'notifications', 'platforms', 'languages', 'languages/tr', 'languages/en?show=changed', 'dealers', "dealers/{$dealer->id}"] as $page) {
+    foreach (['dashboard', 'stores', 'notifications', 'platforms', 'languages', 'languages/tr', 'languages/en?show=changed', 'themes', 'themes?settings=arena', 'dealers', "dealers/{$dealer->id}"] as $page) {
         $this->get('/superadmin/'.$page)->assertOk();
     }
     $this->get("/superadmin/stores/{$dealer->id}/customers")->assertOk()->assertSee('BUYER-KEY');

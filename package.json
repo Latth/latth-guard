@@ -8,7 +8,11 @@
     },
     "devDependencies": {
         "@fontsource-variable/archivo": "^6.0.3",
+        "@fontsource-variable/geologica": "^6.0.3",
         "@fontsource-variable/martian-mono": "^6.0.4",
+        "@fontsource-variable/roboto-condensed": "^6.0.1",
+        "@fontsource-variable/rubik": "^6.0.1",
+        "@fontsource-variable/saira": "^6.0.2",
         "@tailwindcss/vite": "^4.0.0",
         "alpinejs": "^3.17.6",
         "concurrently": "^9.0.1",

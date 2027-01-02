@@ -78,6 +78,7 @@ Le client ne voit jamais la boîte mail ni la clé secrète 2FA. Les mails de St
 - **Clés :** Générez jusqu'à 1 000 clés à la fois. Vous fixez le nombre de jeux, la durée, l'attente entre deux codes et le nombre maximal de codes par connexion.
 - **Ventes :** Voyez les meilleures ventes, l'activité récente et les signalements ouverts sur une seule page.
 - **Votre propre page :** Votre nom, votre logo et vos contacts sur `/your-store`, sur un sous-domaine ou sur [votre propre domaine](../custom-domain.md).
+- **Quatre thèmes :** Sobre, Scène, Arène et Vitrine changent l'apparence de toutes les pages que voient vos clients. Choisissez-en un dans le panneau, réglez sa couleur d'accent et, si vous le voulez, laissez les boutiques choisir le leur.
 
 ![Page d'une boutique avec le formulaire de clé, les ventes récentes et les jeux](../images/store.jpg)
 

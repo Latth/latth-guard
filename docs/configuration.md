@@ -20,7 +20,9 @@ All settings are in the `.env` file. After a change, run `php artisan optimize` 
 | `GUARD_LOGO_URL` | empty | Address of your logo. Empty: the built-in logo with `APP_NAME` |
 | `GUARD_FOOTER_URL` | empty | Link on the name in the footer |
 
-Colours are at the top of `resources/css/app.css`. Run `npm run build` after changing them.
+The super admin chooses the theme of the customer pages under **Themes** in the panel. There it is also possible to change the accent colour, turn off moving pictures, and let stores choose their own theme. These settings are kept in the database, not in `.env`.
+
+Colours of the panel and the Plain theme are at the top of `resources/css/app.css`, those of the other themes in `resources/css/themes/`. The accent colours on offer are in `app/Enums/Theme.php`. Run `npm run build` after changing a style.
 
 ## Database
 

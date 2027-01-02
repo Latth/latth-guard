@@ -21,6 +21,7 @@
             ['superadmin.notifications', 'bell', __('Notices'), ['superadmin.notifications']],
             ['superadmin.platforms', 'layers', __('Platforms'), ['superadmin.platforms']],
             ['superadmin.languages', 'globe', __('Languages'), ['superadmin.languages*']],
+            ['superadmin.themes', 'palette', __('Themes'), ['superadmin.themes*']],
         ];
     @endphp
 
@@ -37,7 +38,7 @@
                         <a href="{{ route($route) }}" class="nav-link" @if(request()->routeIs(...$patterns)) aria-current="page" @endif>
                             <x-icon :name="$icon" />{{ $text }}
                             @if($route === 'store.accounts.reports' && $openReports > 0)
-                                <span class="ms-auto min-w-[22px] rounded-[5px] bg-[#42292a] px-1.5 py-0.5 text-center text-[12.5px] font-bold text-coral">{{ $openReports }}</span>
+                                <span class="ms-auto min-w-[22px] rounded-[5px] bg-coral-dim px-1.5 py-0.5 text-center text-[12.5px] font-bold text-coral">{{ $openReports }}</span>
                             @endif
                         </a>
                     @endforeach

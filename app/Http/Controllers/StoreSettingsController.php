@@ -4,14 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreSettingsRequest;
 use App\Models\Store;
+use App\Services\ThemeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class StoreSettingsController extends Controller
 {
-    public function edit(Request $request)
+    public function edit(Request $request, ThemeService $themes)
     {
-        return view('pages.store.settings', ['store' => $request->user()]);
+        return view('pages.store.settings', ['store' => $request->user(), 'themes' => $themes]);
     }
 
     public function update(StoreSettingsRequest $request)
